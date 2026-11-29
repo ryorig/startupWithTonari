@@ -18,6 +18,7 @@
  */
 #pragma once
 #include <Arduino.h>
+#include <Preferences.h>
 
 #ifndef COUPLER_LEDC_CH
 #define COUPLER_LEDC_CH -1          // -1 = 自動割当 (XIAO はカメラと衝突しないよう 6 を指定)
@@ -94,3 +95,30 @@ inline void update() {
 inline String status() { return locked ? String("K1") : String("K0"); }
 
 }  // namespace coupler
+
+
+// =====================================================================
+//  まっすぐ走らせるための左右の補正 (3機共通)
+//  "TR<数字>"  例 TR8 = 右を 8% 遅く / TR-5 = 左を 5% 遅く。電源を切っても覚えている
+//  "T?"        いまの値を問い合わせ → 通知 "TR<数字>"
+// =====================================================================
+namespace trim {
+Preferences prefs;
+int pct = 0;
+bool dirty = true;               // 起動後と変更後に 1 回アプリへ通知
+inline void begin(int def = 0) { prefs.begin("swarmbot", false); pct = prefs.getInt("trim", def); }
+inline bool handle(const String& line) {
+  if (line == "T?") { dirty = true; return true; }
+  if (!line.startsWith("TR")) return false;
+  pct = constrain(line.substring(2).toInt(), -40, 40);
+  prefs.putInt("trim", pct);
+  dirty = true;
+  Serial.println("[trim] TR" + String(pct));
+  return true;
+}
+inline void apply(int& l, int& r) {
+  if (pct > 0) r = r * (100 - pct) / 100;
+  else if (pct < 0) l = l * (100 + pct) / 100;
+}
+inline String status() { return "TR" + String(pct); }
+}  // namespace trim

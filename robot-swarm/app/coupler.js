@@ -74,7 +74,7 @@
   // index.html の Robot.onMsg から呼ばれる
   window.couplerInput = {
     status(id, t) { locked[id - 1] = t === 'K1'; renderLocks(); },
-    connected(id) { setTimeout(() => { sendRaw(robots[id - 1], 'K?'); if (id === 3) setSpec(st.spec); }, 500); },
+    connected(id) { setTimeout(async () => { await sendRaw(robots[id - 1], 'K?'); await sendRaw(robots[id - 1], 'T?'); if (id === 3) setSpec(st.spec); }, 500); },
   };
 
   // ---------- 折れ角 (カメラ → 無ければ推定) ----------

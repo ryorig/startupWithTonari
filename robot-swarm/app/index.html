@@ -412,12 +412,18 @@
   #gpHelp .box { max-width:960px; }
   #gpHelp .gpCols { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; align-items:start; }
   @media (max-width:800px) { #gpHelp .gpCols { grid-template-columns:1fr; } }
+  /* まっすぐ補正 */
+  #trimBox { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; font-size:13px; }
+  #trimBox .tr { display:flex; align-items:center; gap:6px; padding:4px 6px 4px 10px; border-radius:10px; background:var(--l2); border:1px solid var(--hair); }
+  #trimBox .tr b { font-weight:600; }
+  #trimBox .tr span { min-width:96px; text-align:center; font-family:var(--din),var(--jp); color:#ddd; }
+  #trimBox button { padding:4px 10px; min-height:30px; }
 </style>
 </head>
 <body>
 <div id="nobt" class="warn hidden">このブラウザは Web Bluetooth 非対応です。Android / PC の Chrome または Edge で開いてください。</div>
 <header>
-  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202611291349</span>
+  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202611291958</span>
   <div id="bots"></div>
   <span id="distPill" class="pill hidden">距離 --</span>
   <button id="fieldBtn" class="small" title="手袋・屋外モード (文字とボタンを大きく、白黒はっきり)">手袋</button>
@@ -460,6 +466,7 @@
       <span id="keyhint"></span>
       <label><input type="checkbox" id="camShow" checked> カメラ表示</label>
     </div>
+    <div id="trimBox" title="まっすぐ前に走らせたとき曲がってしまう機体の左右の速さを合わせます (機体に保存)"></div>
   </div>
 </section>
 
@@ -747,7 +754,7 @@
 <script src="lib/cv.js"></script>
 <script src="lib/aruco.js"></script>
 <script src="lib/apriltag_36h11.js"></script>
-<script src="robot-art.js?v=202611291349"></script>
+<script src="robot-art.js?v=202611291958"></script>
 <script>
 // =====================================================================
 //  設定
@@ -821,6 +828,7 @@ class Robot {
     else if ((m = t.match(/^IP(\S+)/))) { onCameraIP(m[1]); }
     else if (t.startsWith('CAM')) { onCameraState(t === 'CAM OK'); }
     else if (t.startsWith('H')) { window.missionInput?.hot(this.id, t); }
+    else if ((m = t.match(/^TR(-?\d+)/))) { this.trim = +m[1]; window.renderTrim?.(); }
     else if (t === 'K1' || t === 'K0') { window.couplerInput?.status(this.id, t); }
     else if (t.startsWith('D')) { this.dist = t === 'D-' ? -1 : parseInt(t.slice(1)); updateDist(this); }
   }
@@ -1045,6 +1053,38 @@ function resume() { latched = false; document.body.classList.remove('latched'); 
     el.querySelector('b').textContent = n === N ? `準備OK ${n}/${N}` : n ? `一部接続 ${n}/${N}` : '未接続 0/' + N;
   }, 500);
 })();
+// ---------- まっすぐ補正 (機体ごとの左右の速さ。BLE で TR<数字> を送り、機体に保存) ----------
+function renderTrim() {
+  const box = $('trimBox'); if (!box) return;
+  const list = robots.filter(r => r.ok && (mode === 'all' || mode === 'split' || mode === 'link' || +mode === r.id));
+  if (!list.length) { box.innerHTML = ''; return; }
+  const txt = v => v == null ? '読み込み中' : v > 0 ? `右を ${v}% 遅く` : v < 0 ? `左を ${-v}% 遅く` : '補正なし';
+  box.innerHTML = '<span class="muted" style="align-self:center">まっすぐ補正</span>' + list.map(r =>
+    `<div class="tr"><b style="color:${COLORS[r.id - 1]}">${r.id}号機</b>
+      <button class="small" data-id="${r.id}" data-d="2" title="まっすぐ走らせると左に曲がるときに押す">左に曲がる</button>
+      <span>${txt(r.trim)}</span>
+      <button class="small" data-id="${r.id}" data-d="-2" title="まっすぐ走らせると右に曲がるときに押す">右に曲がる</button></div>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const r = robots[+b.dataset.id - 1], v = Math.max(-40, Math.min(40, (r.trim || 0) + +b.dataset.d));
+    r.trim = v; renderTrim(); sendLine(r, 'TR' + v);
+  });
+}
+window.renderTrim = renderTrim;
+// 1行のコマンドを送る (送信ループと重ならないように待って送る)
+async function sendLine(r, text) {
+  if (!r.ok) return;
+  for (let k = 0; k < 20 && r.busy; k++) await new Promise(res => setTimeout(res, 10));
+  r.busy = true;
+  const d = new TextEncoder().encode(text + '\n');
+  for (let k = 0; k < 3; k++) {
+    try { if (r.rx.writeValueWithoutResponse) await r.rx.writeValueWithoutResponse(d); else await r.rx.writeValue(d); break; }
+    catch (e) { await new Promise(res => setTimeout(res, 40)); }
+  }
+  r.busy = false;
+}
+setInterval(renderTrimIfChanged, 1000);
+let trimKey = '';
+function renderTrimIfChanged() { const k = mode + robots.map(r => r.ok + ':' + r.trim).join(); if (k !== trimKey) { trimKey = k; renderTrim(); } }
 let toastT = 0;
 function toast(t) {
   let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
@@ -1503,11 +1543,11 @@ setInterval(() => {
   <table id="gpTable"></table></div>
   <div class="muted">押したボタンが青く光ります。Switch Pro コントローラーは USB か Bluetooth で Mac に接続し、Chrome で何かボタンを1回押すと認識されます。</div>
 </div></div>
-<script src="field.js?v=202611291349"></script>
-<script src="gamepad.js?v=202611291349"></script>
-<script src="coupler-core.js?v=202611291349"></script>
-<script src="swarm.js?v=202611291349"></script>
-<script src="coupler.js?v=202611291349"></script>
+<script src="field.js?v=202611291958"></script>
+<script src="gamepad.js?v=202611291958"></script>
+<script src="coupler-core.js?v=202611291958"></script>
+<script src="swarm.js?v=202611291958"></script>
+<script src="coupler.js?v=202611291958"></script>
 <!-- 救助ミッション (mission.js) は使わないため読み込まない -->
 <script>
 // ---------- コントローラーのボタン → 動作 ----------

@@ -77,6 +77,7 @@ void driveMotor(int in1, int in2, int pwmPin, int speed, bool invert) {
 }
 
 void setMotors(int l, int r) {
+  trim::apply(l, r);   // 左右の補正 (新しい前から見た左右で)
   if (REVERSE_FRONT) {
     // 前後を逆にすると、新しい左側 = 元の右側 (モーターB)、新しい右側 = 元の左側 (モーターA)。
     // しかも元の向きから見ると後ろへ進むので符号も反転する
@@ -90,6 +91,7 @@ void setMotors(int l, int r) {
 void handleLine(const String& line) {
   if (line.length() == 0) return;
   if (coupler::handle(line)) return;   // 連結器 K1/K0/KA..
+  if (trim::handle(line)) return;      // 左右の補正 TR<数字> / T?
   if (line[0] == 'S') { targetL = targetR = 0; lastCmdMs = millis(); return; }
   if (line[0] == 'M') {
     int c1 = line.indexOf(',');
@@ -248,6 +250,7 @@ void setup() {
   } else Serial.println("★ MLX90640 が見つかりません (配線 SDA=21 SCL=22 / 電源を確認)");
   frameLock = xSemaphoreCreateMutex();
   xTaskCreatePinnedToCore(thermalTask, "thermal", 8192, nullptr, 1, nullptr, 1);
+  trim::begin(0);
   coupler::begin(27);   // 連結器サーボ: GPIO27
   setupBLE();
 }
@@ -259,6 +262,7 @@ void loop() {
   setMotors(l, r);
   coupler::update();
   if (coupler::dirty) { coupler::dirty = false; notifyText(coupler::status()); }
+  if (trim::dirty && connected) { trim::dirty = false; notifyText(trim::status()); }
 
   if (frameReady && connected) {
     xSemaphoreTake(frameLock, portMAX_DELAY);

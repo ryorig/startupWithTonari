@@ -63,6 +63,7 @@ void driveMotor(int in1, int in2, int pwmPin, int speed, bool invert) {
 }
 
 void setMotors(int l, int r) {
+  trim::apply(l, r);   // 左右の補正 (まっすぐ走らせる)
   driveMotor(AIN1, AIN2, PWMA, l, INVERT_A);   // モーターA = 左
   driveMotor(BIN1, BIN2, PWMB, r, INVERT_B);   // モーターB = 右
 }
@@ -70,6 +71,7 @@ void setMotors(int l, int r) {
 void handleLine(const String& line) {
   if (line.length() == 0) return;
   if (coupler::handle(line)) return;   // 連結器 K1/K0/KA..
+  if (trim::handle(line)) return;      // 左右の補正 TR<数字> / T?
   if (line == "T0") { safetyOn = false; return; }   // 障害物停止 OFF (連結の後ろ側にいるとき)
   if (line == "T1") { safetyOn = true;  return; }   // 障害物停止 ON
   if (line[0] == 'S') { targetL = targetR = 0; lastCmdMs = millis(); return; }
@@ -157,6 +159,7 @@ void setup() {
   } else {
     Serial.println("VL53L1X が見つかりません (配線を確認)");
   }
+  trim::begin(0);
   coupler::begin(27);   // 連結器サーボ: GPIO27
   setupBLE();
 }
@@ -177,6 +180,7 @@ void loop() {
   setMotors(l, r);
   coupler::update();
   if (coupler::dirty) { coupler::dirty = false; notifyText(coupler::status()); }
+  if (trim::dirty && connected) { trim::dirty = false; notifyText(trim::status()); }
 
   if (millis() - lastDist > 100) {          // 距離は 10Hz で送信
     lastDist = millis();
