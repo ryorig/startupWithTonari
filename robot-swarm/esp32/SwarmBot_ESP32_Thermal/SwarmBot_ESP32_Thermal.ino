@@ -29,6 +29,9 @@
 const bool INVERT_A = true;    // モーターA = 左
 const bool INVERT_B = true;    // モーターB = 右
 
+// 車体の前後を逆にして使う (true: 今まで後ろだった側が前になる。左右も入れ替わる)
+const bool REVERSE_FRONT = true;
+
 // ---- ピン配置 ----
 const int AIN1 = 18, AIN2 = 19, PWMA = 25;
 const int BIN1 = 16, BIN2 = 17, PWMB = 26;
@@ -74,8 +77,14 @@ void driveMotor(int in1, int in2, int pwmPin, int speed, bool invert) {
 }
 
 void setMotors(int l, int r) {
-  driveMotor(AIN1, AIN2, PWMA, l, INVERT_A);   // モーターA = 左
-  driveMotor(BIN1, BIN2, PWMB, r, INVERT_B);   // モーターB = 右
+  if (REVERSE_FRONT) {
+    // 前後を逆にすると、新しい左側 = 元の右側 (モーターB)、新しい右側 = 元の左側 (モーターA)。
+    // しかも元の向きから見ると後ろへ進むので符号も反転する
+    int nl = -r, nr = -l;
+    l = nl; r = nr;
+  }
+  driveMotor(AIN1, AIN2, PWMA, l, INVERT_A);   // モーターA = (元の) 左
+  driveMotor(BIN1, BIN2, PWMB, r, INVERT_B);   // モーターB = (元の) 右
 }
 
 void handleLine(const String& line) {
