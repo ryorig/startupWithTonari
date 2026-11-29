@@ -32,6 +32,7 @@
 #include <WiFi.h>
 #include "esp_camera.h"
 #include "esp_http_server.h"
+#include <Preferences.h>
 
 #define ROBOT_ID 1
 
@@ -97,7 +98,16 @@ void driveMotor(int in1, int in2, int pwmPin, int speed, bool invert) {
   ledcWrite(pwmPin, abs(speed));
 }
 
+// ---- まっすぐ走らせるための左右の補正 ----
+// TRIM > 0 : 右を遅くする (左に曲がるとき)   TRIM < 0 : 左を遅くする (右に曲がるとき)
+// シリアルモニタ / BLE で "TR<数字>" (例 TR8 = 右を 8% 遅く)。電源を切っても覚えている
+const int TRIM_DEFAULT = 8;   // 左に曲がっていたので、まず右を 8% 遅くしておく
+int trimPct = TRIM_DEFAULT;
+Preferences prefs;
+
 void setMotors(int l, int r) {
+  if (trimPct > 0) r = r * (100 - trimPct) / 100;
+  else if (trimPct < 0) l = l * (100 + trimPct) / 100;
   driveMotor(AIN1, AIN2, PWMA, l, INVERT_A);   // モーターA = 左
   driveMotor(BIN1, BIN2, PWMB, r, INVERT_B);   // モーターB = 右
 }
@@ -105,6 +115,12 @@ void setMotors(int l, int r) {
 void handleLine(const String& line) {
   if (line.length() == 0) return;
   if (coupler::handle(line)) return;   // 連結器 K1/K0/KA..
+  if (line.startsWith("TR")) {         // 左右の補正 (%)
+    trimPct = constrain(line.substring(2).toInt(), -40, 40);
+    prefs.putInt("trim", trimPct);
+    Serial.println("左右の補正 TR" + String(trimPct) + (trimPct > 0 ? " (右を遅く)" : trimPct < 0 ? " (左を遅く)" : ""));
+    return;
+  }
   if (line[0] == 'S') { targetL = targetR = 0; lastCmdMs = millis(); return; }
   if (line[0] == 'M') {
     int c1 = line.indexOf(',');
@@ -317,6 +333,8 @@ void setup() {
   // カメラが LEDC ch0 を使うので、モーターは ch4/ch5 に固定
   ledcAttachChannel(PWMA, PWM_FREQ, PWM_RES, 4);
   ledcAttachChannel(PWMB, PWM_FREQ, PWM_RES, 5);
+  prefs.begin("swarmbot", false);
+  trimPct = prefs.getInt("trim", TRIM_DEFAULT);
   setMotors(0, 0);
   digitalWrite(STBY, HIGH);
 
@@ -329,6 +347,7 @@ void setup() {
   Serial.println(" 確認ページ: http://" + camIP + "/");
   Serial.println(" 動画      : http://" + camIP + ":81/stream");
   Serial.println(String(" カメラ    : ") + (camOk ? String("OK") : String("NG ") + camErr));
+  Serial.println(" 左右の補正: TR" + String(trimPct));
   Serial.println("==============================");
 }
 
@@ -340,6 +359,7 @@ void serialPoll() {
     if (ch == '\n' || ch == '\r') {
       buf.trim();
       // 連結器のコマンド (K…) だけ受け付ける。モーターは BLE からしか動かさない
+      if (buf.startsWith("TR")) handleLine(buf);
       if (buf.length() && buf[0] == 'K') { handleLine(buf); Serial.println("> " + buf + " → 角度 " + String(coupler::pendingDeg >= 0 ? coupler::pendingDeg : coupler::curDeg)); }
       buf = "";
     } else if (buf.length() < 32) buf += ch;
