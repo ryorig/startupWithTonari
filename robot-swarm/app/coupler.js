@@ -18,7 +18,7 @@
     lockDeg: 110, unlockDeg: 45,     // coupler_v9: 閉じる 110° / 開く 45° (実機で決定)
     hookSide: 'rear',                  // サーボ付きフック(ゲート)が付いている側: 'rear' 後ろ / 'front' 前
   };
-  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); st.geom = { ...CC.DEFAULT_GEOM, ...st.geom }; if (st.unlockDeg === 10) st.unlockDeg = 45; if (st.lockDeg === 90) st.lockDeg = 110; } catch {}
+  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); st.geom = { ...CC.DEFAULT_GEOM, ...st.geom }; if (st.unlockDeg === 10) st.unlockDeg = 45; if (!st.angleEdited) { st.lockDeg = 110; st.unlockDeg = 45; } } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 
   let trains = [];                     // [[i0,i1,..], ...] (0始まりの号機 index)
@@ -54,15 +54,18 @@
     if (!r.ok) return;
     for (let k = 0; k < 20 && r.busy; k++) await new Promise(res => setTimeout(res, 10));
     r.busy = true;
-    try {
-      const d = new TextEncoder().encode(text + '\n');
-      if (r.rx.writeValueWithoutResponse) await r.rx.writeValueWithoutResponse(d); else await r.rx.writeValue(d);
-    } catch (e) { console.warn(e); }
+    const d = new TextEncoder().encode(text + '\n');
+    for (let k = 0; k < 3; k++) {   // 送信ループと重なって失敗したら少し待って再送
+      try { if (r.rx.writeValueWithoutResponse) await r.rx.writeValueWithoutResponse(d); else await r.rx.writeValue(d); break; }
+      catch (e) { console.warn(e); await new Promise(res => setTimeout(res, 40)); }
+    }
     r.busy = false;
   }
   async function lock(i, on) {
     const r = robots[i]; if (!r.ok) return;
-    await sendRaw(r, 'KL' + st.lockDeg); await sendRaw(r, 'KU' + st.unlockDeg);
+    // 角度は各機体のファームウェアに書いてある値 (ロック 110° / 解除 45°) を使う。
+    // アプリで角度を変えたときだけ KL/KU を送る (以前は毎回送っていて、古い設定で上書きしてしまった)
+    if (st.angleEdited) { await sendRaw(r, 'KL' + st.lockDeg); await sendRaw(r, 'KU' + st.unlockDeg); }
     await sendRaw(r, on ? 'K1' : 'K0');
   }
   // 連結 L(前)→F(後ろ) を開け閉めするのはどちらの機体のサーボか
@@ -305,7 +308,11 @@
     area.append(pad, panel);
     const bind = (id, obj, k) => { const e = $(id); e.value = obj[k]; e.onchange = () => { obj[k] = +e.value; save(); sim.reset(); draw(); }; };
     bind('cpTrack', st.geom, 'track'); bind('cpHF', st.geom, 'hitchF'); bind('cpHR', st.geom, 'hitchR');
-    bind('cpVmax', st.geom, 'vmax'); bind('cpPhiMax', st.geom, 'phiMax'); bind('cpLockDeg', st, 'lockDeg'); bind('cpUnlockDeg', st, 'unlockDeg');
+    bind('cpVmax', st.geom, 'vmax'); bind('cpPhiMax', st.geom, 'phiMax');
+    for (const [id, k] of [['cpLockDeg', 'lockDeg'], ['cpUnlockDeg', 'unlockDeg']]) {
+      const e = $(id); e.value = st[k];
+      e.onchange = () => { st[k] = +e.value; st.angleEdited = true; save(); };
+    }
     panel.querySelectorAll('.cpGain').forEach(e => e.onchange = () => { st.gains[+e.dataset.i] = +e.value || 100; save(); });
     $('cpSpec').onchange = () => { setSpec($('cpSpec').value); sim.reset(); draw(); };
     panel.querySelectorAll('.cpPre').forEach(b => b.onclick = () => { setSpec(b.dataset.s); sim.reset(); draw(); });
