@@ -30,10 +30,9 @@ const int   SERVO_RES = 14;          // 0..16383
 const uint32_t HOLD_MS = 700;        // 動かしてから PWM を切るまで
 int pin = -1;
 // coupler_v9 (MG90S 直結の門): 閉じる = 門が横棒の前に立つ位置、開く = そこから 45° 倒す (40° で通り道から出始める)
-// 門は「サーボを閉じる角度 (90°) にした状態」で出力軸に押し込む。90° = 中央なので、どちら向きにも 45° 回せる
-// 開く向きが逆だったら COUPLER_UNLOCK_DEG を 135 にする (90 + 45)
+// 解除 45° → ロック 110° (65° 回す)。設計値の 90° では押さえが甘かったため実機で合わせた
 #ifndef COUPLER_LOCK_DEG
-#define COUPLER_LOCK_DEG   90
+#define COUPLER_LOCK_DEG   110   // 実機で決定 (2026-11-29): 105〜110° でしっかり固定、110° がちょうどいい
 #endif
 #ifndef COUPLER_UNLOCK_DEG
 #define COUPLER_UNLOCK_DEG 45
