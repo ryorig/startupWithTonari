@@ -13,7 +13,7 @@
  * ★ 配線: サーボ信号 → COUPLER_SERVO_PIN、サーボ電源 → 5V (モーター電池側のレギュレータ等)。
  *   ESP32 の 3V3 からサーボを給電しないこと (電圧降下・発熱の原因)。GND は共通にする。
  *   サーボの電源線の根元に 470µF 程度のコンデンサを入れると BLE が切れにくくなります。
- * ★ 発熱・電流対策のため、動かした後 COUPLER_HOLD_MS で PWM を止めます (ゲートは機構で保持)。
+ * ★ サーボには信号を出し続けて角度を保持します (切ると、切った瞬間のパルスで角度がずれるため)。
  * ★ 引っ張られたまま開こうとしても開かない (摩擦)。外すときは止まって引っ張りがない状態で K0。
  */
 #pragma once
@@ -83,11 +83,12 @@ inline bool handle(const String& line) {
   return true;
 }
 
-// loop から呼ぶ: 一定時間後に PWM を止める
+// loop から呼ぶ
+// ※ 以前は 0.7 秒後に PWM を切っていたが、切る瞬間に短いパルスが出てサーボが解除側へ戻ってしまった。
+//   いまは信号を出し続けて角度を保持する (MG90S は負荷が無ければ待機電流は小さい)
 inline void update() {
   int d = pendingDeg;
   if (d >= 0) { pendingDeg = -1; writeDeg(d); }
-  if (attached && millis() - movedMs > HOLD_MS) { ledcDetach(pin); pinMode(pin, OUTPUT); digitalWrite(pin, LOW); attached = false; }
 }
 
 inline String status() { return locked ? String("K1") : String("K0"); }
