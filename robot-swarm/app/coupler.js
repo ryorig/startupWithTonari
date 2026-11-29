@@ -237,8 +237,8 @@
     ps.forEach((p, i) => {
       const [u, v] = T(p);
       c.save(); c.translate(u, v); c.rotate(-p.th + Math.PI / 2);
-      drawTank(c, 6 * s, COLORS[i], { phase: performance.now() / 400 });
-      c.restore(); drawBadge(c, u + 6 * s * 1.6, v, String(i + 1), COLORS[i]);
+      drawTank(c, 6 * s, COLORS[i], { label: String(i + 1), heading: -p.th + Math.PI / 2, phase: performance.now() / 400 });
+      c.restore();
     });
   }
   function drawInfo() {

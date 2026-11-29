@@ -251,7 +251,7 @@
       if (p) {
         const [u, v] = T(p.x, p.y), R = Math.max(14, 7 * s), stale = now - p.t > STALE_MS;
         mctx.save(); mctx.translate(u, v); mctx.rotate(rad(p.h)); mctx.globalAlpha = stale ? 0.3 : 1;
-        drawTank(mctx, R, c, { phase: now / 400 });
+        drawTank(mctx, R, c, { label: String(i + 1), heading: rad(p.h), phase: now / 400 });
         mctx.restore();
         drawBadge(mctx, u, v + R * 1.5 + 8, (i + 1) + '号機' + (stale ? ' 見失い' : ''), stale ? '#f5a524' : c);
       }

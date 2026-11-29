@@ -472,7 +472,7 @@
       <input type="range" id="scrub" min="0" max="1000" value="0">
       <span id="tLabel">0.0 / 0.0 秒</span>
     </div>
-    <div class="muted">ロボットをドラッグで移動・先端の白い点をドラッグで向きを変更。半透明 = 1つ前の隊形、線 = 移動経路。<span style="float:right;opacity:.6">背景写真: ぱくたそ</span></div>
+    <div class="muted">ロボットをドラッグで移動・先端の丸をドラッグで向きを変更。半透明 = 1つ前の隊形、線 = 移動経路。</div>
   </div>
 
   <div id="side">
@@ -1168,20 +1168,19 @@ function resizeField() {
   drawField();
 }
 addEventListener('resize', () => { if (view === 'path') resizeField(); });
-addEventListener('fieldbg', () => { if (view === 'path') drawField(); });
 const toPx = (x, y) => [view2.ox + x * view2.s, view2.oy + y * view2.s];
 const toCm = (px, py) => [(px - view2.ox) / view2.s, (py - view2.oy) / view2.s];
 
 function drawRobot(p, color, label, alpha = 1, handle = false) {
-  const [x, y] = toPx(p.x, p.y), R = Math.max(15, 8 * view2.s);
-  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rad(p.h));
-  drawTank(ctx, R, color, { phase: label.length ? performance.now() / 400 : 0 });
-  if (handle) {
-    ctx.strokeStyle = '#fff8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -R); ctx.lineTo(0, -R * 1.8); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -R * 1.8, 5, 0, 7); ctx.fill();
+  const [x, y] = toPx(p.x, p.y), R = Math.max(14, 7.5 * view2.s);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rad(p.h));
+  if (handle) {   // 向きを変える取っ手 (号機色)
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -R); ctx.lineTo(0, -R * 1.8); ctx.stroke();
+    ctx.fillStyle = '#16171a'; ctx.beginPath(); ctx.arc(0, -R * 1.8, 5, 0, 7); ctx.fill();
+    ctx.lineWidth = 2; ctx.stroke();
   }
+  drawTank(ctx, R, color, { ghost: !label, alpha, label, heading: rad(p.h), phase: run || previewT != null ? performance.now() / 120 : 0 });
   ctx.restore();
-  if (label) { ctx.save(); ctx.globalAlpha = alpha; drawBadge(ctx, x, y + R * 1.5 + 8, label, color); ctx.restore(); }
 }
 
 function drawField() {
