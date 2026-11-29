@@ -79,6 +79,7 @@ inline bool handle(const String& line) {
   else if (line.length() > 2 && line[1] == 'L') lockDeg = constrain(line.substring(2).toInt(), 0, 180);
   else if (line.length() > 2 && line[1] == 'U') unlockDeg = constrain(line.substring(2).toInt(), 0, 180);
   dirty = true;
+  Serial.println("[coupler] " + line + "  lock=" + String(lockDeg) + " unlock=" + String(unlockDeg));   // 受け取った命令を記録 (原因調査用)
   return true;
 }
 
