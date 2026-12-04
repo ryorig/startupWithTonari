@@ -122,8 +122,8 @@
   function calibMsg() {
     const names = ['左上', '右上', '右下', '左下'];
     $('swCalibMsg').innerHTML = clickCal ? `<b style="color:#ffb000">フィールドの「${names[clickCal.length]}」をクリック (${clickCal.length + 1}/4)</b>`
-      : H && stream ? '<span class="ok">● カメラで位置を測定中</span> (カメラを動かしたら校正し直してください)'
-      : '<span style="color:#ffb000">● カメラなし — 位置は指令から推定</span> (パスの隊形1の位置に置いて「推定の位置をリセット」)';
+      : H && stream ? '<span class="ok">● カメラで位置を測定中</span>'
+      : '<span style="color:#ffb000">● 位置は指令から推定</span>';
     $('swFieldSize').textContent = `${P.field.w} × ${P.field.h} cm`;
   }
   calibMsg();
@@ -251,14 +251,14 @@
       // ロボット
       const p = poses[i];
       if (p) {
-        const [u, v] = T(p.x, p.y), R = Math.max(14, 7 * s), stale = p.src !== 'est' && now - p.t > STALE_MS;
+        const [u, v] = T(p.x, p.y), R = Math.max(16, 8 * s), stale = p.src !== 'est' && now - p.t > STALE_MS;
         mctx.save(); mctx.translate(u, v); mctx.rotate(rad(p.h)); mctx.globalAlpha = stale ? 0.3 : 1;
         drawTank(mctx, R, c, { label: String(i + 1), heading: rad(p.h), phase: now / 400 });
         mctx.restore();
         drawBadge(mctx, u, v + R * 1.5 + 8, (i + 1) + '号機' + (stale ? ' 見失い' : p.src === 'est' ? ' 推定' : ''), stale ? '#f5a524' : c);
       }
     });
-    if (!H && !estReady) { mctx.fillStyle = '#ffffff'; mctx.font = '600 14px "Hiragino Sans",sans-serif'; mctx.textAlign = 'center'; mctx.fillText('フィールド未校正', (x0 + x1) / 2, (y0 + y1) / 2 - 8); mctx.font = '300 12px "Hiragino Sans",sans-serif'; mctx.fillStyle = '#cccccc'; mctx.fillText('カメラなしで動かすなら「推定の位置をリセット」、カメラを使うなら「2. フィールド校正」', (x0 + x1) / 2, (y0 + y1) / 2 + 14); mctx.textAlign = 'left'; }
+    if (!H && !estReady) { mctx.fillStyle = '#ffffff'; mctx.font = '600 14px "Hiragino Sans",sans-serif'; mctx.textAlign = 'center'; mctx.fillText('位置が未設定', (x0 + x1) / 2, (y0 + y1) / 2 - 8); mctx.font = '300 12px "Hiragino Sans",sans-serif'; mctx.fillStyle = '#cccccc'; mctx.fillText('3台をパスの隊形1の位置に置いて「位置をリセット」を押してください', (x0 + x1) / 2, (y0 + y1) / 2 + 14); mctx.textAlign = 'left'; }
     updateStatus();
   }
 

@@ -478,12 +478,27 @@
   #shAll .stick { width:min(22vw,230px); }
   @media (max-width:1050px) { .tabs button { padding:8px 8px; font-size:14px; } #ready { padding:6px 8px; } #ready b { font-size:12px; } #fieldBtn, #logBtn { padding:4px 6px; } }
   @media (max-width:900px) { #shBots { grid-template-columns:1fr; } #shSide { width:auto; } }
+
+  /* ===== 群制御: マップを主役に ===== */
+  #swMain { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+  #swMain .swCol { flex:1; min-height:0; }
+  #swMapBox { flex:1; min-height:300px; background:var(--l1); border:1px solid var(--hair); border-radius:14px; overflow:hidden; }
+  .swBar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; }
+  .swBar b { font-size:15px; }
+  .swBar #swModeLabel { font-weight:700; color:#2f8cf0; }
+  .swBar #swEstReset { margin-left:auto; }
+  .swBar #swCalibMsg { font-size:12px; }
+  #swCamCard summary { cursor:pointer; list-style:none; } #swCamCard summary::-webkit-details-marker { display:none; }
+  #swCamCard summary::before { content:'▸ '; color:var(--txt2); } #swCamCard[open] summary::before { content:'▾ '; }
+  #swCamCard h4 { margin:12px 0 6px; font-size:13px; }
+  .swCamCol h4 { margin:12px 0 6px; font-size:13px; color:var(--txt2); display:flex; justify-content:space-between; }
+  .swCamCol #swVidBox { min-height:140px; }
 </style>
 </head>
 <body>
 <div id="nobt" class="warn hidden">このブラウザは Web Bluetooth 非対応です。Android / PC の Chrome または Edge で開いてください。</div>
 <header>
-  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041625</span>
+  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041628</span>
   <div id="bots"></div>
   <span id="distPill" class="pill hidden">距離 --</span>
   <button id="fieldBtn" class="small" title="手袋・屋外モード (文字とボタンを大きく、白黒はっきり)">手袋</button>
@@ -629,52 +644,19 @@
 <section class="view" id="swarm">
   <div id="swMain">
     <div class="swCol">
-      <h4>俯瞰カメラ (AprilTag 検出) <span id="swFps"></span></h4>
-      <div id="swVidBox">
-        <video id="swVideo" playsinline muted></video>
-        <canvas id="swOverlay"></canvas>
-        <div id="swVidMsg">フィールド全体が映る位置にカメラ(Macのカメラ / iPhone連係カメラ / USBカメラ)を真上から向け、<br>右の「カメラ開始」を押してください。</div>
+      <div class="swBar">
+        <b>マップ</b><span class="muted">クリックで目標を指定</span>
+        <span id="swModeLabel"></span>
+        <span class="muted" id="swCalibMsg"></span>
+        <button id="swEstReset" class="small" title="3台をパス画面の隊形1の位置・向きに置いてから押す">位置をリセット (隊形1)</button>
       </div>
-      <div class="muted" id="swCalibMsg"></div>
-    </div>
-    <div class="swCol">
-      <h4>マップ (クリックで目標を指定) <span id="swModeLabel"></span></h4>
       <div id="swMapBox"><canvas id="swMap"></canvas></div>
     </div>
   </div>
 
   <div id="swSide">
     <div class="card">
-      <h3>カメラなしで動かす</h3>
-      <div class="row"><button id="swEstReset" class="small">推定の位置をリセット</button></div>
-      <div class="muted">俯瞰カメラがなくても群制御・パス・隊形は使えます。3台を<b>パス画面の「隊形1」の位置と向き</b>に置いてから「推定の位置をリセット」を押すと、送った指令から位置を推定して動かします。
-        正確さはパス画面の「直進・旋回」のキャリブレーション次第で、長く動かすほど少しずつずれます。自動ドッキングだけはカメラが必要です。</div>
-    </div>
-
-    <div class="card">
-      <h3>1. カメラ <span class="muted" style="font-weight:400">(あれば使う)</span></h3>
-      <div class="row">
-        <select id="swCamSel" style="flex:1"></select>
-        <button id="swCamBtn" class="small">カメラ開始</button>
-      </div>
-      <div class="muted">ロボットの上面にタグを貼る: 1号機=ID1, 2号機=ID2, 3号機=ID3 (タグの上辺をロボットの前に)。</div>
-    </div>
-
-    <div class="card">
-      <h3>2. フィールド校正</h3>
-      <div class="row">
-        <button id="swCalTag" class="small">コーナータグで校正</button>
-        <button id="swCalClick" class="small">4隅をクリック</button>
-      </div>
-      <div class="muted">
-        ID10=左上 / ID11=右上 / ID12=右下 / ID13=左下 のタグの<b>中心</b>をフィールドの4隅に置いてボタンを押す。<br>
-        またはカメラ映像上でフィールドの4隅を 左上→右上→右下→左下 の順にクリック。<br>
-        フィールドの広さはパス画面の設定 (<span id="swFieldSize"></span>) を使います。
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>3. 群制御モード</h3>
+      <h3>群制御モード</h3>
       <div class="modeGrid" id="swModes">
         <button data-m="goto"><b>クリック移動</b>マップをクリックした場所へ (対象を選択)</button>
         <button data-m="form"><b>隊形を組む</b>テンプレートの隊形に自動で並ぶ</button>
@@ -683,7 +665,7 @@
         <button data-m="gather"><b>集合</b>みんなの重心に集まる</button>
         <button data-m="disperse"><b>分散</b>互いに離れて広がる</button>
         <button data-m="train" style="grid-column:span 2"><b>連結列で移動</b>連結した列を1台のように扱い、クリックした場所へ (先頭が目標へ・後ろは連結を保って追従)</button>
-        <button data-m="path" style="grid-column:span 2"><b>パスを閉ループ実行</b>パス画面の隊形の流れを、カメラで位置補正しながら実行</button>
+        <button data-m="path" style="grid-column:span 2"><b>パスを閉ループ実行</b>パス画面の隊形の流れを、位置を確かめながら実行</button>
       </div>
       <div class="row" style="margin-top:8px">
         対象 <select id="swTarget" >
@@ -738,6 +720,41 @@
         タグが0.4秒見えないとそのロボットは自動停止します。
       </div>
     </div>
+    <details class="card" id="swCamCard">
+      <summary><b>俯瞰カメラを使う</b> <span class="muted">(任意・位置が正確になる。自動ドッキングに必要)</span></summary>
+    <div class="swCamCol">
+      <h4>俯瞰カメラ (AprilTag 検出) <span id="swFps"></span></h4>
+      <div id="swVidBox">
+        <video id="swVideo" playsinline muted></video>
+        <canvas id="swOverlay"></canvas>
+        <div id="swVidMsg">フィールド全体が映る位置にカメラ(Macのカメラ / iPhone連係カメラ / USBカメラ)を真上から向け、<br>右の「カメラ開始」を押してください。</div>
+      </div>
+      
+    </div>
+    <div>
+      <h4>1. カメラ</h4>
+      <div class="row">
+        <select id="swCamSel" style="flex:1"></select>
+        <button id="swCamBtn" class="small">カメラ開始</button>
+      </div>
+      <div class="muted">ロボットの上面にタグを貼る: 1号機=ID1, 2号機=ID2, 3号機=ID3 (タグの上辺をロボットの前に)。</div>
+    </div>
+
+    <div>
+      <h4>2. フィールド校正</h4>
+      <div class="row">
+        <button id="swCalTag" class="small">コーナータグで校正</button>
+        <button id="swCalClick" class="small">4隅をクリック</button>
+      </div>
+      <div class="muted">
+        ID10=左上 / ID11=右上 / ID12=右下 / ID13=左下 のタグの<b>中心</b>をフィールドの4隅に置いてボタンを押す。<br>
+        またはカメラ映像上でフィールドの4隅を 左上→右上→右下→左下 の順にクリック。<br>
+        フィールドの広さはパス画面の設定 (<span id="swFieldSize"></span>) を使います。
+      </div>
+    </div>
+
+      <div class="muted">カメラが無いときは、送った指令から位置を推定して動かします (パス画面の「直進・旋回」のキャリブレーションで精度が上がります)。</div>
+    </details>
   </div>
 </section>
 
@@ -855,7 +872,7 @@
 <script src="lib/cv.js"></script>
 <script src="lib/aruco.js"></script>
 <script src="lib/apriltag_36h11.js"></script>
-<script src="robot-art.js?v=202612041625"></script>
+<script src="robot-art.js?v=202612041628"></script>
 <script>
 // =====================================================================
 //  設定
@@ -1646,12 +1663,12 @@ setInterval(() => {
   <table id="gpTable"></table></div>
   <div class="muted">押したボタンが青く光ります。Switch Pro コントローラーは USB か Bluetooth で Mac に接続し、Chrome で何かボタンを1回押すと認識されます。</div>
 </div></div>
-<script src="field.js?v=202612041625"></script>
-<script src="gamepad.js?v=202612041625"></script>
-<script src="coupler-core.js?v=202612041625"></script>
-<script src="swarm.js?v=202612041625"></script>
-<script src="coupler.js?v=202612041625"></script>
-<script src="presenter.js?v=202612041625"></script>
+<script src="field.js?v=202612041628"></script>
+<script src="gamepad.js?v=202612041628"></script>
+<script src="coupler-core.js?v=202612041628"></script>
+<script src="swarm.js?v=202612041628"></script>
+<script src="coupler.js?v=202612041628"></script>
+<script src="presenter.js?v=202612041628"></script>
 <!-- 救助ミッション (mission.js) は使わないため読み込まない -->
 <script>
 // ---------- コントローラーのボタン → 動作 ----------
