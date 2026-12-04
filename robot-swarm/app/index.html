@@ -418,12 +418,14 @@
   #trimBox .tr b { font-weight:600; }
   #trimBox .tr span { min-width:96px; text-align:center; font-family:var(--din),var(--jp); color:#ddd; }
   #trimBox button { padding:4px 10px; min-height:30px; }
+  /* 距離表示: 1行のまま、幅を固定して数字が変わってもガタつかない */
+  #distPill { white-space:nowrap; flex:none; min-width:92px; text-align:center; font-family:var(--din),var(--jp); font-variant-numeric:tabular-nums; border-left:3px solid #5a8cff; }
 </style>
 </head>
 <body>
 <div id="nobt" class="warn hidden">このブラウザは Web Bluetooth 非対応です。Android / PC の Chrome または Edge で開いてください。</div>
 <header>
-  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202611291958</span>
+  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041549</span>
   <div id="bots"></div>
   <span id="distPill" class="pill hidden">距離 --</span>
   <button id="fieldBtn" class="small" title="手袋・屋外モード (文字とボタンを大きく、白黒はっきり)">手袋</button>
@@ -754,7 +756,7 @@
 <script src="lib/cv.js"></script>
 <script src="lib/aruco.js"></script>
 <script src="lib/apriltag_36h11.js"></script>
-<script src="robot-art.js?v=202611291958"></script>
+<script src="robot-art.js?v=202612041549"></script>
 <script>
 // =====================================================================
 //  設定
@@ -852,7 +854,7 @@ const robots = Array.from({ length: N }, (_, i) => new Robot(i + 1));
 
 function updateDist(r) {
   const p = $('distPill'); p.classList.remove('hidden');
-  p.textContent = r.id + '号機 距離 ' + (r.dist < 0 ? '測定外' : (r.dist / 10).toFixed(1) + ' cm');
+  p.textContent = '距離 ' + (r.dist < 0 ? '---' : Math.round(r.dist / 10) + ' cm');   // 1行で短く (3号機のセンサー)
   p.classList.toggle('near', r.dist >= 0 && r.dist < NEAR_MM);
 }
 
@@ -1543,11 +1545,11 @@ setInterval(() => {
   <table id="gpTable"></table></div>
   <div class="muted">押したボタンが青く光ります。Switch Pro コントローラーは USB か Bluetooth で Mac に接続し、Chrome で何かボタンを1回押すと認識されます。</div>
 </div></div>
-<script src="field.js?v=202611291958"></script>
-<script src="gamepad.js?v=202611291958"></script>
-<script src="coupler-core.js?v=202611291958"></script>
-<script src="swarm.js?v=202611291958"></script>
-<script src="coupler.js?v=202611291958"></script>
+<script src="field.js?v=202612041549"></script>
+<script src="gamepad.js?v=202612041549"></script>
+<script src="coupler-core.js?v=202612041549"></script>
+<script src="swarm.js?v=202612041549"></script>
+<script src="coupler.js?v=202612041549"></script>
 <!-- 救助ミッション (mission.js) は使わないため読み込まない -->
 <script>
 // ---------- コントローラーのボタン → 動作 ----------
