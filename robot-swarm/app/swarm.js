@@ -122,7 +122,8 @@
   function calibMsg() {
     const names = ['左上', '右上', '右下', '左下'];
     $('swCalibMsg').innerHTML = clickCal ? `<b style="color:#ffb000">フィールドの「${names[clickCal.length]}」をクリック (${clickCal.length + 1}/4)</b>`
-      : H ? '<span class="ok">● 校正済み</span> (カメラを動かしたら校正し直してください)' : '<span class="ng">● 未校正</span> — フィールド校正をしてください';
+      : H && stream ? '<span class="ok">● カメラで位置を測定中</span> (カメラを動かしたら校正し直してください)'
+      : '<span style="color:#ffb000">● カメラなし — 位置は指令から推定</span> (パスの隊形1の位置に置いて「推定の位置をリセット」)';
     $('swFieldSize').textContent = `${P.field.w} × ${P.field.h} cm`;
   }
   calibMsg();
@@ -159,6 +160,7 @@
           poses[i] = prev && a < 1
             ? { x: prev.x + (x - prev.x) * a, y: prev.y + (y - prev.y) * a, h: norm(prev.h + norm(h - prev.h) * a), t: now }
             : { x, y, h, t: now };
+          poses[i].src = 'cam';
           const tr = trails[i]; tr.push([poses[i].x, poses[i].y]); if (tr.length > 150) tr.shift();
         }
       }
@@ -249,14 +251,14 @@
       // ロボット
       const p = poses[i];
       if (p) {
-        const [u, v] = T(p.x, p.y), R = Math.max(14, 7 * s), stale = now - p.t > STALE_MS;
+        const [u, v] = T(p.x, p.y), R = Math.max(14, 7 * s), stale = p.src !== 'est' && now - p.t > STALE_MS;
         mctx.save(); mctx.translate(u, v); mctx.rotate(rad(p.h)); mctx.globalAlpha = stale ? 0.3 : 1;
         drawTank(mctx, R, c, { label: String(i + 1), heading: rad(p.h), phase: now / 400 });
         mctx.restore();
-        drawBadge(mctx, u, v + R * 1.5 + 8, (i + 1) + '号機' + (stale ? ' 見失い' : ''), stale ? '#f5a524' : c);
+        drawBadge(mctx, u, v + R * 1.5 + 8, (i + 1) + '号機' + (stale ? ' 見失い' : p.src === 'est' ? ' 推定' : ''), stale ? '#f5a524' : c);
       }
     });
-    if (!H) { mctx.fillStyle = '#ffffff'; mctx.font = '600 14px "Hiragino Sans",sans-serif'; mctx.textAlign = 'center'; mctx.fillText('フィールド未校正', (x0 + x1) / 2, (y0 + y1) / 2 - 8); mctx.font = '300 12px "Hiragino Sans",sans-serif'; mctx.fillStyle = '#cccccc'; mctx.fillText('右の「2. フィールド校正」をしてください', (x0 + x1) / 2, (y0 + y1) / 2 + 14); mctx.textAlign = 'left'; }
+    if (!H && !estReady) { mctx.fillStyle = '#ffffff'; mctx.font = '600 14px "Hiragino Sans",sans-serif'; mctx.textAlign = 'center'; mctx.fillText('フィールド未校正', (x0 + x1) / 2, (y0 + y1) / 2 - 8); mctx.font = '300 12px "Hiragino Sans",sans-serif'; mctx.fillStyle = '#cccccc'; mctx.fillText('カメラなしで動かすなら「推定の位置をリセット」、カメラを使うなら「2. フィールド校正」', (x0 + x1) / 2, (y0 + y1) / 2 + 14); mctx.textAlign = 'left'; }
     updateStatus();
   }
 
@@ -265,7 +267,7 @@
     if (tb.children.length !== N) tb.innerHTML = robots.map((_, i) => `<tr><td style="color:${COLORS[i]};font-weight:700">${i + 1}号機</td><td></td><td></td><td></td><td></td></tr>`).join('');
     robots.forEach((r, i) => {
       const td = tb.children[i].children, p = poses[i], seen = p && now - p.t < STALE_MS, g = targets[i];
-      td[1].innerHTML = seen ? '<span class="ok">✓</span>' : '<span class="ng">✗</span>';
+      td[1].innerHTML = p && p.src === 'est' ? '<span style="color:#ffb000">推定</span>' : seen ? '<span class="ok">✓</span>' : '<span class="ng">✗</span>';
       td[2].textContent = p ? `${p.x.toFixed(0)}, ${p.y.toFixed(0)}` : '-';
       td[3].textContent = p ? `${p.h.toFixed(0)}°` : '-';
       td[4].textContent = g && p ? (arrived[i] ? '到着' : Math.hypot(g.x - p.x, g.y - p.y).toFixed(0) + ' cm') : '-';
@@ -353,7 +355,11 @@
   document.querySelectorAll('#swModes button').forEach(b => b.onclick = () => setMode(b.dataset.m, true));
 
   function setMode(m, fresh = false) {
-    if (!H) { alert('先にフィールド校正をしてください'); return; }
+    if (useEst()) {
+      if (m === 'dock') { alert('自動ドッキングは俯瞰カメラが必要です (位置のずれが数cmでも失敗するため)'); return; }
+      if (!estReady) resetEstimate();
+      const now = performance.now(); poses.forEach(p => { if (p) p.t = now; }); lastTick = now;
+    }
     if (!robots.some(r => r.ok)) { alert('ロボットが接続されていません'); return; }
     if (run) stopRun();
     mode = m; active = true; modeT0 = performance.now();
@@ -460,8 +466,43 @@
   // =====================================================================
   //  20Hz の制御ループ (index.html の送信ループから呼ばれる)
   // =====================================================================
+  // =====================================================================
+  //  カメラなしでも動かす: 送った指令から位置を推定する (推測航法)
+  //  パス画面の「フィールド / キャリブレーション」の 直進 cm/秒・旋回 °/秒 を使う。
+  //  スタート位置は「推定の位置をリセット」で パスの隊形1 にそろえる (その位置に実機を置く)。
+  // =====================================================================
+  const camFresh = i => !!H && !!stream && poses[i] && poses[i].src !== 'est' && performance.now() - poses[i].t < STALE_MS;
+  const useEst = () => !H || !stream;
+  function resetEstimate() {
+    const now = performance.now();
+    P.frames[0].pos.forEach((q, i) => { poses[i] = { x: q.x, y: q.y, h: q.h || 0, t: now, src: 'est' }; trails[i].length = 0; });
+    estReady = true; calibMsg(); drawMap();
+  }
+  let estReady = false, lastTick = 0;
+  function deadReckon(cmds, now) {
+    const dt = lastTick ? Math.min(0.2, (now - lastTick) / 1000) : 0.05; lastTick = now;
+    robots.forEach((r, i) => {
+      if (camFresh(i)) return;
+      const p = poses[i]; if (!p || !r.ok) { if (p) p.t = now; return; }
+      const [l, rr] = cmds[i] || [0, 0], cal = P.calib[i] || { v: 30, w: 180 };
+      const v = (l + rr) / 2 / 255 * cal.v;                                       // cm/秒
+      const w = (l - rr) / 2 / (255 * Math.max(0.2, P.turnPct / 100)) * cal.w;    // °/秒 (時計回り +)
+      const h = p.h + w * dt / 2;
+      poses[i] = { x: clamp(p.x + v * Math.sin(rad(h)) * dt, 0, P.field.w), y: clamp(p.y - v * Math.cos(rad(h)) * dt, 0, P.field.h),
+                   h: norm(p.h + w * dt), t: now, src: 'est' };
+      if (v || w) { const tr = trails[i]; tr.push([poses[i].x, poses[i].y]); if (tr.length > 150) tr.shift(); }
+    });
+    if (view === 'swarm' && !stream) drawMap();
+  }
+
   function tick() {
-    const now = performance.now(), cmds = robots.map(() => [0, 0]);
+    const now = performance.now();
+    const out = tickCtl(now);
+    if (useEst()) deadReckon(out, now);
+    return out;
+  }
+  function tickCtl(now) {
+    const cmds = robots.map(() => [0, 0]);
     const align = $('swAlign').checked, ang = num('swAngle');
 
     if (mode === 'dock') return window.couplerHook ? couplerHook.dockTick(dockApi, now) : cmds;
@@ -553,6 +594,8 @@
   $('swDetachBtn').onclick = () => { couplerHook?.detach(+$('swDetach').value); showTrains(); };
   setTimeout(showTrains, 0);
 
+  $('swEstReset').onclick = resetEstimate;
+  setInterval(() => { if (view === 'swarm' && !stream && !active) drawMap(); }, 300);
   swarmHook = { active: () => active, tick, stop: () => { window.couplerHook?.cancelDock(); stop(); }, show: () => { calibMsg(); drawMap(); showTrains(); },
     api: { poses, calibrated: () => !!H, dock: dockApi } };   // 救助ミッション (mission.js) から利用
   addEventListener('resize', () => { if (view === 'swarm') drawMap(); });

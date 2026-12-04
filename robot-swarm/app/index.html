@@ -483,7 +483,7 @@
 <body>
 <div id="nobt" class="warn hidden">このブラウザは Web Bluetooth 非対応です。Android / PC の Chrome または Edge で開いてください。</div>
 <header>
-  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041614</span>
+  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041625</span>
   <div id="bots"></div>
   <span id="distPill" class="pill hidden">距離 --</span>
   <button id="fieldBtn" class="small" title="手袋・屋外モード (文字とボタンを大きく、白黒はっきり)">手袋</button>
@@ -645,7 +645,14 @@
 
   <div id="swSide">
     <div class="card">
-      <h3>1. カメラ</h3>
+      <h3>カメラなしで動かす</h3>
+      <div class="row"><button id="swEstReset" class="small">推定の位置をリセット</button></div>
+      <div class="muted">俯瞰カメラがなくても群制御・パス・隊形は使えます。3台を<b>パス画面の「隊形1」の位置と向き</b>に置いてから「推定の位置をリセット」を押すと、送った指令から位置を推定して動かします。
+        正確さはパス画面の「直進・旋回」のキャリブレーション次第で、長く動かすほど少しずつずれます。自動ドッキングだけはカメラが必要です。</div>
+    </div>
+
+    <div class="card">
+      <h3>1. カメラ <span class="muted" style="font-weight:400">(あれば使う)</span></h3>
       <div class="row">
         <select id="swCamSel" style="flex:1"></select>
         <button id="swCamBtn" class="small">カメラ開始</button>
@@ -848,7 +855,7 @@
 <script src="lib/cv.js"></script>
 <script src="lib/aruco.js"></script>
 <script src="lib/apriltag_36h11.js"></script>
-<script src="robot-art.js?v=202612041614"></script>
+<script src="robot-art.js?v=202612041625"></script>
 <script>
 // =====================================================================
 //  設定
@@ -1639,12 +1646,12 @@ setInterval(() => {
   <table id="gpTable"></table></div>
   <div class="muted">押したボタンが青く光ります。Switch Pro コントローラーは USB か Bluetooth で Mac に接続し、Chrome で何かボタンを1回押すと認識されます。</div>
 </div></div>
-<script src="field.js?v=202612041614"></script>
-<script src="gamepad.js?v=202612041614"></script>
-<script src="coupler-core.js?v=202612041614"></script>
-<script src="swarm.js?v=202612041614"></script>
-<script src="coupler.js?v=202612041614"></script>
-<script src="presenter.js?v=202612041614"></script>
+<script src="field.js?v=202612041625"></script>
+<script src="gamepad.js?v=202612041625"></script>
+<script src="coupler-core.js?v=202612041625"></script>
+<script src="swarm.js?v=202612041625"></script>
+<script src="coupler.js?v=202612041625"></script>
+<script src="presenter.js?v=202612041625"></script>
 <!-- 救助ミッション (mission.js) は使わないため読み込まない -->
 <script>
 // ---------- コントローラーのボタン → 動作 ----------
