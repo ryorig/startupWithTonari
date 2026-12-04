@@ -420,12 +420,48 @@
   #trimBox button { padding:4px 10px; min-height:30px; }
   /* 距離表示: 1行のまま、幅を固定して数字が変わってもガタつかない */
   #distPill { white-space:nowrap; flex:none; min-width:92px; text-align:center; font-family:var(--din),var(--jp); font-variant-numeric:tabular-nums; border-left:3px solid #5a8cff; }
+
+  /* ===== 発表タブ ===== */
+  #show { gap:12px; padding:10px 12px; }
+  #shMain { flex:1; min-width:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr; gap:10px; overflow:auto; }
+  #shAll { grid-column:1 / span 2; display:flex; justify-content:center; padding:14px; }
+  #shBots { grid-column:1 / span 2; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  .shBot { background:var(--l2); border:1px solid var(--hair); border-top:3px solid var(--c); border-radius:14px; padding:10px;
+           display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .shServo { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; font-size:13px; }
+  .shServo .lab { color:var(--txt2); }
+  .shServo .st { min-width:62px; text-align:center; font-weight:600; color:#ccc; }
+  .shServo .st.on { color:var(--ok); } .shServo .st.off { color:var(--warn); }
+  #shSide { width:340px; flex:none; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+  #shRecBtn { width:100%; padding:14px; font-size:17px; font-weight:800; background:var(--l3); }
+  #shRecBtn.rec { background:#d7191c; border-color:#d7191c; color:#fff; animation:alertBlink 1s steps(2) infinite; }
+  #shRecTime { font-size:22px; font-weight:700; }
+  .shPlay { background:var(--l1); border:1px solid #2f8cf0; border-radius:10px; padding:10px; margin:8px 0; display:flex; flex-direction:column; gap:6px; }
+  .shPlay .bar { height:6px; background:var(--l3); border-radius:3px; overflow:hidden; } .shPlay .bar i { display:block; height:100%; background:#2f8cf0; width:0; }
+  .shItem { display:flex; align-items:center; gap:8px; padding:8px; border-radius:10px; border:1px solid var(--hair); margin-bottom:6px; background:var(--l1); }
+  .shItem.playing { border-color:#2f8cf0; }
+  .shItem .play { width:44px; height:44px; border-radius:50%; font-size:18px; padding:0; background:#2f8cf0; border-color:#2f8cf0; color:#fff; flex:none; }
+  .shItem .play:disabled { opacity:.35; }
+  .shItem .meta { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .shItem .meta b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .shItem .meta span { font-size:12px; color:var(--txt2); font-family:var(--din),var(--jp); }
+  .shImp { display:inline-block; cursor:pointer; background:var(--l3); border:1px solid var(--hair); border-radius:8px; padding:4px 8px; font-size:12px; font-weight:600; }
+  body.shRecording header { box-shadow:inset 0 -3px 0 #d7191c; }
+  .shBot .stick { --size:min(10vw,130px) !important; width:min(10vw,130px); }
+  .shBot .dpad { --k:30px !important; grid-template-columns:repeat(3,30px); grid-template-rows:repeat(3,30px); }
+  .shBot .ctrl { gap:10px; }
+  .shBot .dpad button { font-size:12px; }
+  .shBot .dpad .stop { font-size:0 !important; }
+  .shBot .shServo .lab { width:100%; text-align:center; }
+  #shBots { min-width:0; } .shBot { min-width:0; overflow:hidden; }
+  #shAll .stick { width:min(22vw,230px); }
+  @media (max-width:1050px) { .tabs button { padding:8px 8px; font-size:14px; } #ready { padding:6px 8px; } #ready b { font-size:12px; } #fieldBtn, #logBtn { padding:4px 6px; } }
+  @media (max-width:900px) { #shBots { grid-template-columns:1fr; } #shSide { width:auto; } }
 </style>
 </head>
 <body>
 <div id="nobt" class="warn hidden">このブラウザは Web Bluetooth 非対応です。Android / PC の Chrome または Edge で開いてください。</div>
 <header>
-  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041549</span>
+  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041556</span>
   <div id="bots"></div>
   <span id="distPill" class="pill hidden">距離 --</span>
   <button id="fieldBtn" class="small" title="手袋・屋外モード (文字とボタンを大きく、白黒はっきり)">手袋</button>
@@ -436,6 +472,7 @@
     <button data-tab="drive" class="active">操作</button>
     <button data-tab="path">パス</button>
     <button data-tab="swarm">群制御</button>
+    <button data-tab="show">発表</button>
   </div>
   <button id="hdrStop" class="estop" title="全停止 (Space / コントローラーの B・HOME・キャプチャ)"><span class="cap"></span><span class="lbl">STOP</span></button>
 </header>
@@ -676,6 +713,39 @@
 </section>
 
 <!-- ================= 救助ミッション ================= -->
+<!-- ================= 発表画面 ================= -->
+<section class="view" id="show">
+  <div id="shMain">
+    <div id="shAll" class="card"></div>
+    <div id="shBots"></div>
+  </div>
+  <div id="shSide">
+    <div class="card">
+      <h3>動きの記録</h3>
+      <button id="shRecBtn">● 記録</button>
+      <div class="row"><span id="shRecTime" class="num"></span></div>
+      <div id="shPlayBox" class="shPlay">
+        <div><b id="shPlayName"></b></div>
+        <div class="muted" id="shPlayInfo"></div>
+        <div class="bar"><i id="shBar"></i></div>
+        <button id="shStopPlay" class="small">■ 再生を止める</button>
+      </div>
+      <div class="muted">「● 記録」を押してから操作すると、3台の動きとサーボの操作が記録されます。もう一度押すと名前を付けて保存。<br>
+        <b>再生する前に、記録を始めたときと同じ位置・向きに3台を置いてください。</b>再生は3秒後に始まります。</div>
+    </div>
+    <div class="card">
+      <h3>保存した動き <span><button class="small" id="shExport">書き出す</button>
+        <label class="small shImp">読み込む<input type="file" id="shImport" accept=".json" hidden></label></span></h3>
+      <div id="shList"></div>
+    </div>
+    <div class="card">
+      <h3>全体</h3>
+      <div class="row">速度 <input type="range" id="shSpeed" min="20" max="100" value="70"> <span id="shSpeedV">70%</span></div>
+      <div class="row" id="shServoAll">連結器を全部 <button class="small" data-on="1">ロック</button><button class="small" data-on="0">解除</button></div>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="mission">
   <div id="mBanner">
     <div id="mPhase">待機中</div>
@@ -756,7 +826,7 @@
 <script src="lib/cv.js"></script>
 <script src="lib/aruco.js"></script>
 <script src="lib/apriltag_36h11.js"></script>
-<script src="robot-art.js?v=202612041549"></script>
+<script src="robot-art.js?v=202612041556"></script>
 <script>
 // =====================================================================
 //  設定
@@ -870,6 +940,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   stopAll();
   if (swarmHook) swarmHook.stop();
   if (missionHook) missionHook.stop();
+  window.presenterHook?.stop();
   if (view === 'path') { resizeField(); refreshPath(); }
   if (view === 'swarm' && swarmHook) swarmHook.show();
   if (view === 'mission' && missionHook) missionHook.show();
@@ -967,7 +1038,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
   if (e.key === ' ') { emergencyStop(); e.preventDefault(); return; }
   if (e.key === '?' ) { $('gpHelp').classList.toggle('show'); return; }
-  if (view !== 'drive' && view !== 'swarm') return;
+  if (view !== 'drive' && view !== 'swarm' && view !== 'show') return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (KEYSETS.some(s => Object.values(s).includes(k))) { keys.add(k); e.preventDefault(); }
 });
@@ -1495,6 +1566,7 @@ refreshPath();
 // =====================================================================
 setInterval(() => {
   if (latched) { robots.forEach(r => r.send(0, 0)); return; }
+  if (view === 'show' && window.presenterHook) { const c = presenterHook.tick(); robots.forEach((r, i) => r.send(...c[i])); return; }
   if (missionHook && missionHook.active()) {
     const cmds = missionHook.tick();
     robots.forEach((r, i) => r.send(...cmds[i]));
@@ -1545,16 +1617,17 @@ setInterval(() => {
   <table id="gpTable"></table></div>
   <div class="muted">押したボタンが青く光ります。Switch Pro コントローラーは USB か Bluetooth で Mac に接続し、Chrome で何かボタンを1回押すと認識されます。</div>
 </div></div>
-<script src="field.js?v=202612041549"></script>
-<script src="gamepad.js?v=202612041549"></script>
-<script src="coupler-core.js?v=202612041549"></script>
-<script src="swarm.js?v=202612041549"></script>
-<script src="coupler.js?v=202612041549"></script>
+<script src="field.js?v=202612041556"></script>
+<script src="gamepad.js?v=202612041556"></script>
+<script src="coupler-core.js?v=202612041556"></script>
+<script src="swarm.js?v=202612041556"></script>
+<script src="coupler.js?v=202612041556"></script>
+<script src="presenter.js?v=202612041556"></script>
 <!-- 救助ミッション (mission.js) は使わないため読み込まない -->
 <script>
 // ---------- コントローラーのボタン → 動作 ----------
 (() => {
-  const TABS = ['drive', 'path', 'swarm'];
+  const TABS = ['drive', 'path', 'swarm', 'show'];
   const tabBtn = t => document.querySelector(`.tabs button[data-tab="${t}"]`);
   function cycleMode(d) {
     const bs = [...$('modes').querySelectorAll('button')], k = bs.findIndex(b => b.classList.contains('active'));
