@@ -40,7 +40,9 @@
   }
 
   // ---------- 20Hz の送信ループから呼ばれる ----------
-  function tick() {
+  let lastCmds = robots.map(() => [0, 0]);
+  function tick() { const c = tick0(); lastCmds = c; return c; }
+  function tick0() {
     const now = performance.now();
     if (play) return playTick(now);
     let all = vecOf(ALL, KEYSETS[0]);
@@ -128,26 +130,69 @@
     robots.forEach((_, i) => {
       const el = $('shServo' + i); if (!el) return;
       const st = servoState[i];
-      el.querySelector('.st').textContent = st == null ? '状態不明' : st ? 'ロック中' : '解除中';
-      el.querySelector('.st').className = 'st ' + (st ? 'on' : st === false ? 'off' : '');
+      el.querySelector('[data-on="1"]').classList.toggle('on', st === true);
+      el.querySelector('[data-on="0"]').classList.toggle('on', st === false);
     });
   }
+  // 0.2 秒ごとに各機体の状態を更新 (接続・モーター・補正・センサー)
+  function live() {
+    if (view !== 'show') return;
+    const now = performance.now();
+    robots.forEach((r, i) => {
+      const lk = $('shLink' + i); if (!lk) return;
+      const age = r.ok ? (now - (r.lastRx || now)) / 1000 : null;
+      lk.textContent = !r.ok ? '未接続' : age > 1.5 ? `途絶 ${age.toFixed(1)}s` : '接続中';
+      lk.className = 'link ' + (!r.ok ? 'off' : age > 1.5 ? 'bad' : 'ok');
+      const [l, rr] = lastCmds[i] || [0, 0];
+      for (const [id, v] of [['L', l], ['R', rr]]) {
+        const bar = $(`shM${id}${i}`); bar.style.width = Math.abs(v) / 255 * 50 + '%';
+        bar.style.left = v >= 0 ? '50%' : (50 - Math.abs(v) / 255 * 50) + '%'; bar.classList.toggle('rev', v < 0);
+        $(`shV${id}${i}`).textContent = Math.round(v / 2.55);
+      }
+      $('shTrim' + i).textContent = r.trim == null ? '—' : r.trim > 0 ? `右−${r.trim}%` : r.trim < 0 ? `左−${-r.trim}%` : '0';
+      const sen = $('shSen' + i);
+      if (i === 2) { const d = r.dist; sen.innerHTML = `<span>前方</span><b class="${d >= 0 && d < 200 ? 'near' : ''}">${d == null || d < 0 ? '---' : Math.round(d / 10)}</b><small>cm</small>`; }
+      else if (i === 0) sen.innerHTML = `<span>カメラ</span><b class="${r.cam === false ? 'near' : ''}">${!r.ok || r.cam == null ? '---' : r.cam ? 'OK' : 'NG'}</b>`;
+      else { const h = r.hot; sen.innerHTML = `<span>熱源</span><b class="${h ? 'near' : ''}">${!r.ok || h == null ? '---' : h ? h.temp.toFixed(1) : 'なし'}</b>${h ? '<small>℃</small>' : ''}`; }
+    });
+  }
+  setInterval(live, 200);
+  // センサーの通知を受け取る (カメラ状態 / 熱源)
+  const camOrig = window.onCameraState;
+  if (camOrig) window.onCameraState = onCameraState = function (ok) { robots[0].cam = ok; return camOrig.apply(this, arguments); };
+  if (!window.missionInput) window.missionInput = { chunk() {}, hot(id, t) {
+    const m = t.match(/^H(-?\d+),(\d+)/); robots[id - 1].hot = m ? { bearing: +m[1], temp: +m[2] / 10 } : false; } };
   function build() {
     const allBox = $('shAll'); allBox.innerHTML = '';
     const pa = makePad(ALL, '3台同時', 'var(--all)', false);
     pa.querySelector('.hint').textContent = 'キー: 矢印 ・ コントローラー';
     allBox.appendChild(pa);
     const bots = $('shBots'); bots.innerHTML = '';
+    const ROLE = ['確認・カメラ', '熱探知', '距離センサー'];
     robots.forEach((r, i) => {
       const card = document.createElement('div'); card.className = 'shBot'; card.style.setProperty('--c', COLORS[i]);
-      const p = makePad(i, `${r.id}号機`, COLORS[i], true);
-      p.querySelector('.hint').textContent = 'キー: ' + KEYMAP[i].name;
-      card.appendChild(p);
-      const sv = document.createElement('div'); sv.className = 'shServo'; sv.id = 'shServo' + i;
-      sv.innerHTML = `<span class="lab">連結器</span><span class="st">状態不明</span>
-        <button class="small" data-on="1">ロック</button><button class="small" data-on="0">解除</button>`;
-      sv.querySelectorAll('button').forEach(b => b.onclick = () => setServo(i, b.dataset.on === '1'));
-      card.appendChild(sv);
+      card.innerHTML = `
+        <div class="hd"><b>${r.id}号機</b><span class="rl">${ROLE[i] || ''}</span><span class="link" id="shLink${i}">未接続</span></div>
+        <div class="padSlot"></div>
+        <div class="seg" id="shServo${i}"><span class="lab">連結器</span>
+          <button data-on="1">ロック</button><button data-on="0">解除</button></div>
+        <div class="meters">
+          <div class="mtr"><span>左</span><div class="bar"><i id="shML${i}"></i></div><em id="shVL${i}">0</em></div>
+          <div class="mtr"><span>右</span><div class="bar"><i id="shMR${i}"></i></div><em id="shVR${i}">0</em></div>
+        </div>
+        <div class="foot">
+          <div class="sensor" id="shSen${i}"></div>
+          <div class="trim"><span>まっすぐ</span><button data-d="2" title="左に曲がるとき">◀</button><em id="shTrim${i}">—</em><button data-d="-2" title="右に曲がるとき">▶</button></div>
+        </div>`;
+      const p = makePad(i, '', COLORS[i], true);
+      p.querySelector('.label').remove();
+      p.querySelector('.hint').textContent = 'キー ' + KEYMAP[i].name;
+      card.querySelector('.padSlot').appendChild(p);
+      card.querySelectorAll('.seg button').forEach(b => b.onclick = () => setServo(i, b.dataset.on === '1'));
+      card.querySelectorAll('.trim button').forEach(b => b.onclick = () => {
+        if (!r.ok) return toast(`${r.id}号機が未接続です`);
+        const v = Math.max(-40, Math.min(40, (r.trim || 0) + +b.dataset.d)); r.trim = v; window.sendLine?.(r, 'TR' + v); live();
+      });
       bots.appendChild(card);
     });
     $('shServoAll').querySelectorAll('button').forEach(b => b.onclick = () => robots.forEach((r, i) => r.ok && setServo(i, b.dataset.on === '1')));

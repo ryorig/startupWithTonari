@@ -426,12 +426,35 @@
   #shMain { flex:1; min-width:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr; gap:10px; overflow:auto; }
   #shAll { grid-column:1 / span 2; display:flex; justify-content:center; padding:14px; }
   #shBots { grid-column:1 / span 2; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-  .shBot { background:var(--l2); border:1px solid var(--hair); border-top:3px solid var(--c); border-radius:14px; padding:10px;
-           display:flex; flex-direction:column; align-items:center; gap:8px; }
-  .shServo { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; font-size:13px; }
-  .shServo .lab { color:var(--txt2); }
-  .shServo .st { min-width:62px; text-align:center; font-weight:600; color:#ccc; }
-  .shServo .st.on { color:var(--ok); } .shServo .st.off { color:var(--warn); }
+  .shBot { background:var(--l2); border:1px solid var(--hair); border-radius:14px; padding:0 0 10px; min-width:0; overflow:hidden;
+           display:flex; flex-direction:column; gap:10px; }
+  .shBot .hd { display:flex; align-items:baseline; gap:8px; padding:10px 12px 8px; border-bottom:1px solid var(--hair); box-shadow:inset 0 3px 0 var(--c); }
+  .shBot .hd b { font-family:var(--din),var(--jp); font-size:20px; letter-spacing:.02em; color:#fff; }
+  .shBot .hd .rl { font-size:12px; color:var(--txt2); }
+  .shBot .hd .link { margin-left:auto; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; background:var(--l1); color:var(--txt2); white-space:nowrap; }
+  .shBot .hd .link.ok { color:var(--ok); } .shBot .hd .link.bad { color:#fff; background:#d7191c; } .shBot .hd .link.off { color:#888; }
+  .shBot .padSlot { display:flex; justify-content:center; }
+  .shBot .pad { gap:4px; }
+  .shBot .seg { display:grid; grid-template-columns:auto 1fr 1fr; gap:6px; align-items:center; padding:0 12px; }
+  .shBot .seg .lab { font-size:12px; color:var(--txt2); }
+  .shBot .seg button { padding:10px 0; font-size:15px; }
+  .shBot .seg button[data-on="1"].on { background:#1f7a37; border-color:#2ecc40; color:#fff; }
+  .shBot .seg button[data-on="0"].on { background:#6b4a00; border-color:#ffb000; color:#fff; }
+  .shBot .meters { display:flex; flex-direction:column; gap:5px; padding:0 12px; }
+  .shBot .mtr { display:grid; grid-template-columns:18px 1fr 36px; gap:8px; align-items:center; font-size:11px; color:var(--txt2); }
+  .shBot .mtr .bar { position:relative; height:8px; border-radius:4px; background:var(--l1); }
+  .shBot .mtr .bar::after { content:''; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:#ffffff40; }
+  .shBot .mtr i { position:absolute; top:0; bottom:0; border-radius:4px; background:var(--c); width:0; transition:width .15s, left .15s; }
+  .shBot .mtr i.rev { opacity:.6; }
+  .shBot .mtr em { font-style:normal; text-align:right; font-family:var(--din); font-variant-numeric:tabular-nums; color:#ddd; font-size:13px; }
+  .shBot .foot { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px 0; border-top:1px solid var(--hair); margin-top:auto; }
+  .shBot .sensor { display:flex; align-items:baseline; gap:6px; }
+  .shBot .sensor span { font-size:11px; color:var(--txt2); }
+  .shBot .sensor b { font-family:var(--din),var(--jp); font-size:22px; color:#fff; font-variant-numeric:tabular-nums; }
+  .shBot .sensor b.near { color:#ff4040; } .shBot .sensor small { color:var(--txt2); }
+  .shBot .trim { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--txt2); }
+  .shBot .trim button { padding:2px 8px; min-height:26px; font-size:11px; }
+  .shBot .trim em { font-style:normal; min-width:52px; text-align:center; font-family:var(--din),var(--jp); color:#ddd; font-size:12px; }
   #shSide { width:340px; flex:none; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
   #shRecBtn { width:100%; padding:14px; font-size:17px; font-weight:800; background:var(--l3); }
   #shRecBtn.rec { background:#d7191c; border-color:#d7191c; color:#fff; animation:alertBlink 1s steps(2) infinite; }
@@ -451,7 +474,6 @@
   .shBot .ctrl { gap:10px; }
   .shBot .dpad button { font-size:12px; }
   .shBot .dpad .stop { font-size:0 !important; }
-  .shBot .shServo .lab { width:100%; text-align:center; }
   #shBots { min-width:0; } .shBot { min-width:0; overflow:hidden; }
   #shAll .stick { width:min(22vw,230px); }
   @media (max-width:1050px) { .tabs button { padding:8px 8px; font-size:14px; } #ready { padding:6px 8px; } #ready b { font-size:12px; } #fieldBtn, #logBtn { padding:4px 6px; } }
@@ -461,7 +483,7 @@
 <body>
 <div id="nobt" class="warn hidden">このブラウザは Web Bluetooth 非対応です。Android / PC の Chrome または Edge で開いてください。</div>
 <header>
-  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041556</span>
+  <h1>SwarmBot</h1><span id="appVer" style="font-size:10px;color:#888">v202612041614</span>
   <div id="bots"></div>
   <span id="distPill" class="pill hidden">距離 --</span>
   <button id="fieldBtn" class="small" title="手袋・屋外モード (文字とボタンを大きく、白黒はっきり)">手袋</button>
@@ -826,7 +848,7 @@
 <script src="lib/cv.js"></script>
 <script src="lib/aruco.js"></script>
 <script src="lib/apriltag_36h11.js"></script>
-<script src="robot-art.js?v=202612041556"></script>
+<script src="robot-art.js?v=202612041614"></script>
 <script>
 // =====================================================================
 //  設定
@@ -1617,12 +1639,12 @@ setInterval(() => {
   <table id="gpTable"></table></div>
   <div class="muted">押したボタンが青く光ります。Switch Pro コントローラーは USB か Bluetooth で Mac に接続し、Chrome で何かボタンを1回押すと認識されます。</div>
 </div></div>
-<script src="field.js?v=202612041556"></script>
-<script src="gamepad.js?v=202612041556"></script>
-<script src="coupler-core.js?v=202612041556"></script>
-<script src="swarm.js?v=202612041556"></script>
-<script src="coupler.js?v=202612041556"></script>
-<script src="presenter.js?v=202612041556"></script>
+<script src="field.js?v=202612041614"></script>
+<script src="gamepad.js?v=202612041614"></script>
+<script src="coupler-core.js?v=202612041614"></script>
+<script src="swarm.js?v=202612041614"></script>
+<script src="coupler.js?v=202612041614"></script>
+<script src="presenter.js?v=202612041614"></script>
 <!-- 救助ミッション (mission.js) は使わないため読み込まない -->
 <script>
 // ---------- コントローラーのボタン → 動作 ----------
