@@ -359,7 +359,7 @@
     }, { passive: true });
   }
 
-  // お問い合わせフォーム：入力 → 確認 → 送信（メールアプリで送信）
+  // お問い合わせフォーム：入力 → 確認 → 送信（/api/contact で受け取り、メールで届く）
   const cf = $('[data-cf]');
   if (cf) {
     const TO = 'nakamotoryoke@gmail.com';
@@ -384,12 +384,27 @@
       }
       show(b.dataset.go);
     }));
-    cf.addEventListener('submit', e => {
+    const btn = $('[type=submit]', cf), sendErr = $('[data-cf-senderr]', cf);
+    let sending = false;
+    cf.addEventListener('submit', async e => {
       e.preventDefault();
+      if (sending || $('[data-step="confirm"]', cf).hidden) return;
+      sending = btn.disabled = true; sendErr.hidden = true;
       const v = vals();
+      let message = '';
+      try {
+        const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, agree: cf.elements.agree.checked, website: cf.elements.website.value }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) message = d.message || '送信できませんでした。';
+      } catch { message = '送信できませんでした。通信の状態を確認してください。'; }
+      sending = btn.disabled = false;
+      if (!message) { cf.reset(); show('done'); return; }
       const body = Object.keys(LABEL).map(k => `【${LABEL[k]}】\n${v[k] || '—'}`).join('\n\n');
-      location.href = `mailto:${TO}?subject=${encodeURIComponent('【隣の高専生】お問い合わせ（' + (v.org || v.name) + '）')}&body=${encodeURIComponent(body)}`;
-      show('done');
+      const a = document.createElement('a');
+      a.href = `mailto:${TO}?subject=${encodeURIComponent('【隣の高専生】お問い合わせ（' + (v.org || v.name) + '）')}&body=${encodeURIComponent(body)}`;
+      a.textContent = 'メールで送る';
+      sendErr.replaceChildren(message + '入力した内容は残っています。もう一度お試しいただくか、', a, 'こともできます。');
+      sendErr.hidden = false;
     });
   }
 

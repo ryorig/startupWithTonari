@@ -31,9 +31,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Kumbh+Sans:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="lp.css?v=lp-figma-68">
-  <link rel="stylesheet" href="company.css?v=biz-2">
+  <link rel="stylesheet" href="company.css?v=biz-3">
   <script src="lp.js?v=lp-figma-68" defer></script>
-  <script src="company.js?v=biz-2" defer></script>
+  <script src="company.js?v=biz-3" defer></script>
 </head>
 
 <body id="top" class="biz">
@@ -261,16 +261,18 @@
           <label class="cf__field"><span class="cf__label">メールアドレス <em>必須</em></span><input type="email" name="email" placeholder="例：sample@example.com" required></label>
           <label class="cf__field"><span class="cf__label">電話番号</span><input type="tel" name="tel" placeholder="例：000-0000-0000"></label>
           <label class="cf__field"><span class="cf__label">お問い合わせ内容 <em>必須</em></span><textarea name="body" rows="6" placeholder="例：業務ツールの開発について相談したい" required></textarea></label>
+          <div class="cf__trap" aria-hidden="true"><label>この欄は空のままにしてください<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <label class="cf__agree"><input type="checkbox" name="agree" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a> に同意する</span><em>必須</em></label>
           <p class="cf__error" hidden>必須項目を入力してください。</p>
           <div class="cf__actions"><button type="button" class="cf__btn" data-go="confirm">入力内容を確認する<i aria-hidden="true">→</i></button></div>
           </div>
           <div class="cf__step" data-step="confirm" hidden>
             <dl class="cf__confirm"></dl>
+            <p class="cf__error" data-cf-senderr role="alert" hidden></p>
             <div class="cf__actions"><button type="button" class="cf__btn cf__btn--ghost" data-go="input">修正する</button><button type="submit" class="cf__btn">この内容で送信する<i aria-hidden="true">→</i></button></div>
           </div>
           <div class="cf__step" data-step="done" hidden>
-            <p class="cf__done">メールアプリが開きます。内容を確認のうえ、そのまま送信してください。<br>確認後、担当よりご連絡します。</p>
+            <p class="cf__done">送信しました。お問い合わせありがとうございます。<br>内容を確認し、担当よりご連絡します。</p>
           </div>
         </form>
       </div>

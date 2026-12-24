@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // tonari.ac のサイト本体と、お問い合わせフォームの受信（手順は worker/README.md）
+  "name": "tonari-site",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // リポジトリの中身をそのまま配信する。公開しないものは .assetsignore に書く
+  "assets": { "directory": ".", "binding": "ASSETS", "html_handling": "none" },
+  // お問い合わせの通知先。Cloudflare の Email Routing で「確認済みの宛先」にしておく
+  "send_email": [{ "name": "EMAIL", "destination_address": "nakamotoryoke@gmail.com" }],
+  // 同じ相手からの送信は1分に5回まで
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  "vars": { "MAIL_FROM": "no-reply@tonari.ac", "MAIL_TO": "nakamotoryoke@gmail.com" },
+  "observability": { "enabled": true }
+  // 本番に切り替えるときに足す: "routes": [{ "pattern": "tonari.ac", "custom_domain": true }]
+}

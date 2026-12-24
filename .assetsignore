@@ -1,0 +1,11 @@
+.*
+node_modules
+tools
+worker
+wrangler.jsonc
+CNAME
+news/README.md
+news/drafts.json
+news/seen.json
+news/settings.json
+news/sources.json
