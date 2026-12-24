@@ -137,3 +137,9 @@
 @keyframes dg{from{opacity:0;transform:scale(.97)}}
 @media (max-width: 900px) { .news { padding-top: 72px; } }
 @media (prefers-reduced-motion: reduce) { .news *, .news *::before { animation: none !important; transition: none !important; } }
+
+/* 記事を読み込む間も場所を空けておき、表示がずれないようにする */
+.news .pills { min-height: 92px; }
+.news .ntop:empty { min-height: 100vh; }
+/* フッターの英字フォントは、先頭の写真が出てから読む（news.js が is-ready を付ける） */
+.news:not(.is-ready) ~ * { --font-kumbh: sans-serif; }

@@ -1,5 +1,8 @@
 /* 隣の高専生ニュース。記事は news/articles.json、写真は news/photos.json と assets/news/ */
 (() => {
+/* 記事は毎日変わるので、軽いフォント（tools/build-fonts.py）に無い漢字だけを、最初の記事と写真が出た後に Google Fonts から補う */
+const showRest=()=>{rest=true;document.querySelector('main.news').classList.add('is-ready');document.querySelectorAll('.news img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});dispatchEvent(new Event('news-shown'));const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&display=swap';document.head.append(l)};
+const afterLead=()=>{const i=$('lead').querySelector('img'),go=()=>afterPaint(showRest);if(!i||i.complete)go();else{i.addEventListener('load',go,{once:true});i.addEventListener('error',go,{once:true})}};
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u)?esc(u):'#';
 const CATS=['コンテスト','研究・開発','起業','地域・教育','進路・制度','隣の高専生'];
@@ -24,7 +27,9 @@ const pic=(c,k,m)=>`<svg class="${k}" viewBox="0 0 160 100" preserveAspectRatio=
 let PH={};
 const BY={};
 const phk=a=>PH[a.photo]?a.photo:(a.schools||[]).map(x=>BY[x]).find(Boolean),cred=p=>`写真：${p.cap} / ${p.by}${p.lic?' ('+p.lic+')':''}`;
-const shot=(a,k,cr)=>{const n=phk(a);return `<button class="ph ${k}" data-open="${esc(a.id)}" aria-label="${esc(a.title)}を開く">${n?`<img src="assets/news/${n}.jpg" alt="${esc(PH[n].cap)}" ${k=='big'?'':'loading="lazy"'}>${cr?`<span class="cr">${esc('写真：'+PH[n].cap)}</span>`:''}`:pic(a.category,'')}</button>`};
+/* 一覧の写真は、先頭の写真が出てから読む */
+let rest=false;
+const shot=(a,k,cr)=>{const n=phk(a);return `<button class="ph ${k}" data-open="${esc(a.id)}" aria-label="${esc(a.title)}を開く${n&&cr?esc(' 写真：'+PH[n].cap):''}">${n?`<img ${k=='big'||rest?'src':'data-src'}="assets/news/${n}${k=='big'?'':'-s'}.webp" ${k=='big'?`srcset="assets/news/${n}-s.webp 480w, assets/news/${n}.webp 800w" sizes="(max-width: 900px) 50vw, 420px" fetchpriority="high"`:'loading="lazy"'} alt="${esc(PH[n].cap)}">${cr?`<span class="cr">${esc('写真：'+PH[n].cap)}</span>`:''}`:pic(a.category,'')}</button>`};
 let kept=new Set,view='list';try{kept=new Set(JSON.parse(localStorage.getItem('kosen-keep')||'[]'));view=localStorage.getItem('kosen-view')=='grid'?'grid':'list'}catch{}
 const mark=a=>`<button class="keep" data-keep="${esc(a.id)}" aria-pressed="${kept.has(a.id)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 2h9v12L8 10.500 3.500 14z" stroke-linejoin="round"/></svg>${kept.has(a.id)?'保存済み':'保存'}</button>`;
 const ago=s=>{const[y,m,d]=s.split('-').map(Number),n=new Date,k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5);return k<=0?'今日':k==1?'昨日':k<31?`${k}日前`:`${y}年${m}月${d}日`};
@@ -34,7 +39,7 @@ let li=0,near=[];
 function lead(dir){const s=sort(arts);if(!s.length){$('lead').innerHTML='<h2>最初の記事を準備しています</h2>';$('three').innerHTML='';$('pick').hidden=true;return}
  const top=s.filter(b=>b.category!='隣の高専生').slice(0,6),n=top.length;li=(li+n)%n;const a=top[li];
  near=s.filter(b=>b.id!=a.id&&((b.schools||[]).some(x=>(a.schools||[]).includes(x))||b.category==a.category)).slice(0,2);
- $('lead').innerHTML=`<p class="sec">トップストーリー</p><div class="fade" style="--dx:${dir<0?-14:dir>0?14:0}px"><h2>${T(a)}</h2><p class="meta">${esc(ago(a.date))}　出典 ${esc(a.source)}</p><div class="two"><div><p>${esc(a.summary)}</p>${near.length?`<ul class="line" aria-label="関連する記事">${near.map(b=>`<li><span>${esc(ago(b.date))}</span>${T(b)}</li>`).join('')}</ul>`:''}</div><div>${shot(a,'big',1)}</div></div></div><div class="nstep"><span>${li+1} / ${n}</span><button class="ic" data-step="-1" aria-label="前のトップ記事">${$('dp').innerHTML}</button><button class="ic" data-step="1" aria-label="次のトップ記事">${$('dx').innerHTML}</button></div>`;
+ $('lead').innerHTML=`<p class="sec">トップストーリー</p><div class="${dir?'fade':''}" style="--dx:${dir<0?-14:dir>0?14:0}px"><h2>${T(a)}</h2><p class="meta">${esc(ago(a.date))}　出典 ${esc(a.source)}</p><div class="two"><div><p>${esc(a.summary)}</p>${near.length?`<ul class="line" aria-label="関連する記事">${near.map(b=>`<li><span>${esc(ago(b.date))}</span>${T(b)}</li>`).join('')}</ul>`:''}</div><div>${shot(a,'big',1)}</div></div></div><div class="nstep"><span>${li+1} / ${n}</span><button class="ic" data-step="-1" aria-label="前のトップ記事">${$('dp').innerHTML}</button><button class="ic" data-step="1" aria-label="次のトップ記事">${$('dx').innerHTML}</button></div>`;
  if(dir)return;
  $('three').innerHTML=s.filter(b=>!top.includes(b)&&b.category!='隣の高専生').slice(0,3).map(b=>`<article>${shot(b,'sq')}<div><h2>${T(b)}</h2><p class="meta">${esc(ago(b.date))}　${esc(names(b))}</p></div></article>`).join('');
  const p=s.find(b=>b.category=='隣の高専生');$('pick').hidden=!p;if(p)$('pick').innerHTML=`<div><p class="meta">隣の高専生から</p><h2>${T(p)}</h2><p>${esc(p.summary)}</p><p class="meta" style="margin-top:8px">${esc(ago(p.date))}　出典 ${esc(p.source)}</p></div>${shot(p,'')}`}
@@ -42,7 +47,7 @@ function lead(dir){const s=sort(arts);if(!s.length){$('lead').innerHTML='<h2>最
 let seq=[],di=0;
 function show(dir){const a=arts.find(x=>x.id==seq[di]);if(!a)return;const n=phk(a),p=PH[n],rel=sort(arts).filter(b=>b.id!=a.id&&(b.schools||[]).some(x=>(a.schools||[]).includes(x))).slice(0,3);
  $('dn').textContent=`${di+1} / ${seq.length}`;$('dp').disabled=$('dx').disabled=seq.length<2;
- $('db').innerHTML=`<div class="fade" style="--dx:${dir<0?-14:dir>0?14:0}px">${p?`<img class="dimg" src="assets/news/${n}.jpg" alt="${esc(p.cap)}"><p class="dcr">写真：${esc(p.cap)} / <a href="${safe(p.url)}">${esc(p.by)}</a>${p.lic?' ('+esc(p.lic)+')':''}</p>`:pic(a.category,'dimg')}<div class="dbody"><p class="meta">${esc(ago(a.date))}　${esc(a.category)}${names(a)?'　'+esc(names(a)):''}</p><h2 id="dt">${esc(a.title)}</h2><p>${esc(a.summary)}</p><div class="dact"><a class="btn f" href="${safe(a.url)}">元記事を読む</a>${mark(a)}<span class="meta">出典 ${esc(a.source)}</span></div>${rel.length?`<ul class="line" aria-label="同じ学校の記事">${rel.map(b=>`<li><span>${esc(ago(b.date))}</span>${T(b)}</li>`).join('')}</ul>`:''}</div></div>`;$('dlg').scrollTop=0}
+ $('db').innerHTML=`<div class="fade" style="--dx:${dir<0?-14:dir>0?14:0}px">${p?`<img class="dimg" src="assets/news/${n}.webp" alt="${esc(p.cap)}"><p class="dcr">写真：${esc(p.cap)} / <a href="${safe(p.url)}">${esc(p.by)}</a>${p.lic?' ('+esc(p.lic)+')':''}</p>`:pic(a.category,'dimg')}<div class="dbody"><p class="meta">${esc(ago(a.date))}　${esc(a.category)}${names(a)?'　'+esc(names(a)):''}</p><h2 id="dt">${esc(a.title)}</h2><p>${esc(a.summary)}</p><div class="dact"><a class="btn f" href="${safe(a.url)}">元記事を読む</a>${mark(a)}<span class="meta">出典 ${esc(a.source)}</span></div>${rel.length?`<ul class="line" aria-label="同じ学校の記事">${rel.map(b=>`<li><span>${esc(ago(b.date))}</span>${T(b)}</li>`).join('')}</ul>`:''}</div></div>`;$('dlg').scrollTop=0}
 const go=d=>{di=(di+d+seq.length)%seq.length;show(d)};
 $('dp').onclick=()=>go(-1);$('dx').onclick=()=>go(1);$('dc').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))$('dlg').close()});
@@ -92,6 +97,6 @@ Promise.all([load('news/articles.json'),load('news/photos.json')]).then(([a,p])=
  PH=p;for(const k in PH)if(PH[k].school)BY[PH[k].school]=k;
  arts=a.articles;meta={updated:a.updated};
  $('credits').innerHTML=Object.values(PH).filter(p=>p.lic).map(p=>`<li><a href="${safe(p.url)}">${esc(p.cap)}</a> ${esc(p.by)}、${esc(p.lic)}</li>`).join('');
- all();
-}).catch(()=>{$('days').innerHTML='<p class="none">記事を読み込めませんでした。時間をおいて、もう一度開いてください。</p>'});
+ all();afterLead();
+}).catch(()=>{showRest();$('days').innerHTML='<p class="none">記事を読み込めませんでした。時間をおいて、もう一度開いてください。</p>'});
 })();

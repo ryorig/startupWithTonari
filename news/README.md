@@ -44,7 +44,10 @@ GitHub のこのリポジトリで Settings → Secrets and variables → Action
 
 - `category`: コンテスト、研究・開発、起業、地域・教育、進路・制度、隣の高専生
 - `schools`: 「高専」を付けずに書く。該当がなければ `[]`
+- 写真を足すときは、`assets/news/` に `名前.webp`（幅800px）と `名前-s.webp`（幅480px、一覧用）の2枚を置く
 - `photo`: `news/photos.json` の名前。書かなければ、その学校の写真かイラストになる
 - 消した記事は、元の記事の日付から7日を過ぎれば自動で戻ることはない。すぐ止めたいときは `news/seen.json` に URL の鍵を足す
 
 書き方の確認: `node tools/news/check.mjs`
+
+固定ページの文章を変えたときは、`python3 tools/build-fonts.py` でフォントを作り直します（記事だけの追加なら不要）。

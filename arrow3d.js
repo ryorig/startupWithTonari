@@ -1,15 +1,26 @@
 // 双方向 3D 矢印 + 押し出し 3D 文字をリアルタイム描画。
 // 文字は Noto Sans JP（OFL）の字形を opentype.js で読み、three.js の ExtrudeGeometry で厚みを付けた本物の 3D モデル。
 // 矢印と文字は同じグループで回転し、真横（見えない瞬間）で表裏の文字が入れ替わる。
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import opentype from 'https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.js';
-
 const PERIOD = 6000;
 const EASE = 0.3; // 緩急の強さ。正面での速さ = 1 - 2×EASE 倍（0.3 なら 0.4 倍 = 約 24°/秒で常に回り続ける）、真横 = 1 + 2×EASE 倍。止まって見えないよう 0.35 以下にする
 const FONT_URL = 'assets/lp/fonts/noto-sans-jp-800-arrow-labels.woff';
 const hosts = [...document.querySelectorAll('.flow__arrow--3d')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mqVertical = matchMedia('(max-width: 900px)');
+
+// 3D の部品（約 200KB）は、図が画面に近づいてから読み込む。それまでは画像の矢印を表示する
+await new Promise(done => {
+  if (!hosts.length) return; // 図の無いページでは何も読み込まない
+  if (!('IntersectionObserver' in window)) return done();
+  const near = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { near.disconnect(); done(); }
+  }, { rootMargin: '500px 0px' });
+  hosts.forEach(h => near.observe(h));
+});
+const [THREE, { default: opentype }] = await Promise.all([
+  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'),
+  import('https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.module.min.js'),
+]);
 
 function textGeometry(font, text, maxWidth) {
   const path = font.getPath(text, 0, 0, 100);
