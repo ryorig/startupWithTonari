@@ -1,5 +1,7 @@
 /* 隣の高専生ニュース。記事は news/articles.json、写真は news/photos.json と assets/news/ */
 (() => {
+/* 記事は毎日変わるので、軽いフォント（tools/build-fonts.py）に無い漢字だけを、表示後に Google Fonts から補う */
+addEventListener('load',()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&display=swap';document.head.append(l)});
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u)?esc(u):'#';
 const CATS=['コンテスト','研究・開発','起業','地域・教育','進路・制度','隣の高専生'];
@@ -24,7 +26,7 @@ const pic=(c,k,m)=>`<svg class="${k}" viewBox="0 0 160 100" preserveAspectRatio=
 let PH={};
 const BY={};
 const phk=a=>PH[a.photo]?a.photo:(a.schools||[]).map(x=>BY[x]).find(Boolean),cred=p=>`写真：${p.cap} / ${p.by}${p.lic?' ('+p.lic+')':''}`;
-const shot=(a,k,cr)=>{const n=phk(a);return `<button class="ph ${k}" data-open="${esc(a.id)}" aria-label="${esc(a.title)}を開く">${n?`<img src="assets/news/${n}.jpg" alt="${esc(PH[n].cap)}" ${k=='big'?'':'loading="lazy"'}>${cr?`<span class="cr">${esc('写真：'+PH[n].cap)}</span>`:''}`:pic(a.category,'')}</button>`};
+const shot=(a,k,cr)=>{const n=phk(a);return `<button class="ph ${k}" data-open="${esc(a.id)}" aria-label="${esc(a.title)}を開く${n&&cr?esc(' 写真：'+PH[n].cap):''}">${n?`<img src="assets/news/${n}.webp" alt="${esc(PH[n].cap)}" ${k=='big'?'fetchpriority="high"':'loading="lazy"'}>${cr?`<span class="cr">${esc('写真：'+PH[n].cap)}</span>`:''}`:pic(a.category,'')}</button>`};
 let kept=new Set,view='list';try{kept=new Set(JSON.parse(localStorage.getItem('kosen-keep')||'[]'));view=localStorage.getItem('kosen-view')=='grid'?'grid':'list'}catch{}
 const mark=a=>`<button class="keep" data-keep="${esc(a.id)}" aria-pressed="${kept.has(a.id)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 2h9v12L8 10.500 3.500 14z" stroke-linejoin="round"/></svg>${kept.has(a.id)?'保存済み':'保存'}</button>`;
 const ago=s=>{const[y,m,d]=s.split('-').map(Number),n=new Date,k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5);return k<=0?'今日':k==1?'昨日':k<31?`${k}日前`:`${y}年${m}月${d}日`};
@@ -42,7 +44,7 @@ function lead(dir){const s=sort(arts);if(!s.length){$('lead').innerHTML='<h2>最
 let seq=[],di=0;
 function show(dir){const a=arts.find(x=>x.id==seq[di]);if(!a)return;const n=phk(a),p=PH[n],rel=sort(arts).filter(b=>b.id!=a.id&&(b.schools||[]).some(x=>(a.schools||[]).includes(x))).slice(0,3);
  $('dn').textContent=`${di+1} / ${seq.length}`;$('dp').disabled=$('dx').disabled=seq.length<2;
- $('db').innerHTML=`<div class="fade" style="--dx:${dir<0?-14:dir>0?14:0}px">${p?`<img class="dimg" src="assets/news/${n}.jpg" alt="${esc(p.cap)}"><p class="dcr">写真：${esc(p.cap)} / <a href="${safe(p.url)}">${esc(p.by)}</a>${p.lic?' ('+esc(p.lic)+')':''}</p>`:pic(a.category,'dimg')}<div class="dbody"><p class="meta">${esc(ago(a.date))}　${esc(a.category)}${names(a)?'　'+esc(names(a)):''}</p><h2 id="dt">${esc(a.title)}</h2><p>${esc(a.summary)}</p><div class="dact"><a class="btn f" href="${safe(a.url)}">元記事を読む</a>${mark(a)}<span class="meta">出典 ${esc(a.source)}</span></div>${rel.length?`<ul class="line" aria-label="同じ学校の記事">${rel.map(b=>`<li><span>${esc(ago(b.date))}</span>${T(b)}</li>`).join('')}</ul>`:''}</div></div>`;$('dlg').scrollTop=0}
+ $('db').innerHTML=`<div class="fade" style="--dx:${dir<0?-14:dir>0?14:0}px">${p?`<img class="dimg" src="assets/news/${n}.webp" alt="${esc(p.cap)}"><p class="dcr">写真：${esc(p.cap)} / <a href="${safe(p.url)}">${esc(p.by)}</a>${p.lic?' ('+esc(p.lic)+')':''}</p>`:pic(a.category,'dimg')}<div class="dbody"><p class="meta">${esc(ago(a.date))}　${esc(a.category)}${names(a)?'　'+esc(names(a)):''}</p><h2 id="dt">${esc(a.title)}</h2><p>${esc(a.summary)}</p><div class="dact"><a class="btn f" href="${safe(a.url)}">元記事を読む</a>${mark(a)}<span class="meta">出典 ${esc(a.source)}</span></div>${rel.length?`<ul class="line" aria-label="同じ学校の記事">${rel.map(b=>`<li><span>${esc(ago(b.date))}</span>${T(b)}</li>`).join('')}</ul>`:''}</div></div>`;$('dlg').scrollTop=0}
 const go=d=>{di=(di+d+seq.length)%seq.length;show(d)};
 $('dp').onclick=()=>go(-1);$('dx').onclick=()=>go(1);$('dc').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))$('dlg').close()});

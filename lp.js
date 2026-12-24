@@ -1,8 +1,12 @@
 // 隣の高専生 LP / 詳細ページ共通スクリプト
 (() => {
+  // 画面の近くにあるか。遠いセクションは描画を省いている（lp.css の content-visibility）ので、中身の寸法は測らない
+  const near = el => { const r = el.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight * 2; };
+  const sectionOf = el => el.closest('main > section') || el;
+
   // スクロールでフェードイン（要素ごとに方向を変え、同じ親の兄弟は 80ms ずつずらす）
   const REVEAL = [
-    ['.partners__label, .problem__title, .members__eyebrow, .members__title, .pitch__head, .page__intro', 'blur'],
+    ['.partners__label, .problem__title, .members__eyebrow, .members__title, .pitch__head', 'blur'],
     ['.partners__item, .problem__card, .flow__node, .flow__arrow, .member-card', 'up'],
     ['.solution__heading, .solution__lead, .pitch__viewer, .company__card', 'zoom'],
     ['.eyebrow-en, .services__heading, .services__banner, .company__row, .info-table__row', 'left'],
@@ -30,18 +34,17 @@
     els.forEach(el => io.observe(el));
     // 予備: IntersectionObserver が遅れる環境でも、画面内に入った要素は必ず表示する
     const check = () => {
+      // 位置をまとめて測ってから書き込む（1件ごとの再レイアウトを避ける）
       const limit = innerHeight * 0.95;
-      els.forEach(el => {
-        if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top < limit) {
-          el.classList.add('is-visible');
-          io.unobserve(el);
-        }
-      });
+      const shown = new Map();
+      const isNear = el => { const sec = sectionOf(el); if (!shown.has(sec)) shown.set(sec, near(sec)); return shown.get(sec); };
+      els.filter(el => !el.classList.contains('is-visible') && isNear(el) && el.getBoundingClientRect().top < limit)
+        .forEach(el => { el.classList.add('is-visible'); io.unobserve(el); });
     };
     addEventListener('scroll', check, { passive: true });
     addEventListener('resize', check);
     addEventListener('load', check);
-    check();
+    requestAnimationFrame(check);
   }
 
   // モバイル用グローバルナビ
@@ -174,7 +177,7 @@
       nav.classList.toggle('is-hidden', y > lastY && y > 300);
     }
     lastY = y;
-    if (steps) {
+    if (steps && near(sectionOf(steps))) {
       const r = steps.getBoundingClientRect();
       const t = Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 0.999);
       setStep(Math.floor(t * stepEls.length));
@@ -240,16 +243,27 @@
     ['pointerenter', 'pointerdown', 'touchstart', 'focusin'].forEach(ev => ms.addEventListener(ev, () => { paused = true; }, { passive: true }));
     ['pointerleave', 'focusout'].forEach(ev => ms.addEventListener(ev, () => { paused = false; }));
     ms.addEventListener('touchend', () => setTimeout(() => { paused = false; }, 2500), { passive: true });
+    // 画面に入っている間だけ動かし、寸法は変わったときだけ測る
+    let running = false, max = 0;
+    const measure = () => { max = ms.scrollWidth - ms.clientWidth; };
+    addEventListener('resize', measure);
     const drift = () => {
-      if (!paused && ms.scrollWidth > ms.clientWidth) {
+      if (!running) return;
+      if (!paused && max > 0) {
         acc += 0.5 * dir;
-        if (Math.abs(acc) >= 1) { ms.scrollLeft += Math.trunc(acc); acc -= Math.trunc(acc); }
-        if (ms.scrollLeft + ms.clientWidth >= ms.scrollWidth - 1) dir = -1;
-        else if (ms.scrollLeft <= 0) dir = 1;
+        if (Math.abs(acc) >= 1) {
+          const step = Math.trunc(acc), left = ms.scrollLeft + step;
+          ms.scrollLeft = left; acc -= step;
+          if (left >= max - 1) dir = -1;
+          else if (left <= 0) dir = 1;
+        }
       }
       requestAnimationFrame(drift);
     };
-    drift();
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; measure(); requestAnimationFrame(drift); }
+      else if (!e.isIntersecting) running = false;
+    }).observe(ms);
   }
 
   // ===== 臨場感のあるスクロール演出 =====
@@ -264,7 +278,7 @@
     works.classList.add('works--scroll');
   }
   const updateWorks = () => {
-    if (!works || !works.classList.contains('works--scroll')) return;
+    if (!works || !works.classList.contains('works--scroll') || !near(works)) return;
     const r = works.getBoundingClientRect();
     const span = works.offsetHeight - innerHeight;
     const p = clamp(-r.top / Math.max(span, 1), 0, 1);
@@ -280,40 +294,17 @@
       const scale = 1.06 - 0.16 * Math.min(a, 1);
       const rot = clamp(-d * 28, -38, 38);
       c.style.transform = `rotateY(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-      c.style.opacity = (1 - 0.5 * Math.min(a, 1)).toFixed(2);
+      c.style.opacity = (1 - 0.32 * Math.min(a, 1)).toFixed(2);
       c.classList.toggle('is-active', Math.abs(d) < 0.5);
     });
     if (wCurrent) wCurrent.textContent = String(Math.round(f) + 1).padStart(2, '0');
-  };
-
-  // 事業内容: 画面中央に最も近い行にフォーカス
-  const sList = document.querySelector('.services__list');
-  const sItems = sList ? [...sList.children] : [];
-  const updateServices = () => {
-    if (!sList || reduce) return;
-    const r = sList.getBoundingClientRect();
-    const mid = innerHeight * 0.5;
-    const inView = r.top < innerHeight * 0.75 && r.bottom > innerHeight * 0.25;
-    sList.classList.toggle('is-focusing', inView);
-    if (!inView) { sItems.forEach(el => { el.classList.remove('is-focus'); el.style.transform = ''; }); return; }
-    let best = null, bestD = Infinity;
-    sItems.forEach(el => { const b = el.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - mid); if (d < bestD) { bestD = d; best = el; } });
-    sItems.forEach(el => el.classList.toggle('is-focus', el === best));
-    // 画面中央からの距離に応じて連続的に拡大・縮小（段階的に切り替えず、なめらかに追従）
-    const narrow = innerWidth <= 900;
-    const maxS = narrow ? 1.05 : 1.08, minS = narrow ? 0.9 : 0.88;
-    sItems.forEach(el => {
-      const b = el.getBoundingClientRect();
-      const d = Math.min(Math.abs(b.top + b.height / 2 - mid) / (innerHeight * (narrow ? 0.38 : 0.45)), 1);
-      const e = 1 - d * d * (3 - 2 * d); // smoothstep
-      el.style.transform = `scale(${(minS + (maxS - minS) * e).toFixed(4)})`;
-    });
   };
 
   // 後半セクション: 入場時に引きから全体表示へズーム
   const zoomEls = reduce ? [] : ['.pitch__viewer', '.company__card'].map(q => document.querySelector(q)).filter(Boolean);
   zoomEls.forEach(el => el.setAttribute('data-zoom', ''));
   const updateZoom = () => zoomEls.forEach(el => {
+    if (!near(sectionOf(el))) return;
     const r = el.getBoundingClientRect();
     const e = clamp((innerHeight - r.top) / (innerHeight * 0.7), 0, 1);
     const ease = 1 - Math.pow(1 - e, 3);
@@ -322,7 +313,7 @@
   });
 
   let fxTick = false;
-  const fx = () => { fxTick = false; updateWorks(); updateServices(); updateZoom(); };
+  const fx = () => { fxTick = false; updateWorks(); updateZoom(); };
   addEventListener('scroll', () => { if (!fxTick) { fxTick = true; requestAnimationFrame(fx); } }, { passive: true });
   addEventListener('resize', fx);
   fx();
