@@ -7,7 +7,7 @@
   // スクロールでフェードイン（要素ごとに方向を変え、同じ親の兄弟は 80ms ずつずらす）
   const REVEAL = [
     ['.partners__label, .problem__title, .members__eyebrow, .members__title, .pitch__head', 'blur'],
-    ['.partners__item, .problem__card, .flow__node, .flow__arrow, .member-card', 'up'],
+    ['.partners__item, .problem__card, .flow__node, .flow__arrow', 'up'],
     ['.solution__heading, .solution__lead, .pitch__viewer, .company__card', 'zoom'],
     ['.eyebrow-en, .services__heading, .services__banner, .company__row, .info-table__row', 'left'],
     ['.service-row', 'right'],
@@ -60,32 +60,6 @@
       toggle?.setAttribute('aria-expanded', 'false');
     });
   });
-
-  // メンバー / 横にドラッグしてスクロール
-  const scroller = document.querySelector('.members__scroller');
-  if (scroller) {
-    let startX = 0;
-    let startScroll = 0;
-    let dragging = false;
-    scroller.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse') return;
-      dragging = true;
-      startX = e.clientX;
-      startScroll = scroller.scrollLeft;
-      scroller.classList.add('is-dragging');
-      scroller.setPointerCapture(e.pointerId);
-    });
-    scroller.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      scroller.scrollLeft = startScroll - (e.clientX - startX);
-    });
-    const end = () => {
-      dragging = false;
-      scroller.classList.remove('is-dragging');
-    };
-    scroller.addEventListener('pointerup', end);
-    scroller.addEventListener('pointercancel', end);
-  }
 
   // 背景 / 青い四角形・下端固定・高さランダム（Figma 188:482 の配置を 1414px 基準の % で再現）
   const skyline = document.querySelector('.skyline');
@@ -234,36 +208,6 @@
       });
       el.addEventListener('pointerleave', () => { el.classList.remove('is-tilting'); el.style.transform = ''; });
     });
-  }
-
-  // --- メンバー: ゆっくり自動スクロール（触れている間は停止、端で折り返し） ---
-  const ms = document.querySelector('.members__scroller');
-  if (ms && !reduce) {
-    let paused = false, dir = 1, acc = 0;
-    ['pointerenter', 'pointerdown', 'touchstart', 'focusin'].forEach(ev => ms.addEventListener(ev, () => { paused = true; }, { passive: true }));
-    ['pointerleave', 'focusout'].forEach(ev => ms.addEventListener(ev, () => { paused = false; }));
-    ms.addEventListener('touchend', () => setTimeout(() => { paused = false; }, 2500), { passive: true });
-    // 画面に入っている間だけ動かし、寸法は変わったときだけ測る
-    let running = false, max = 0;
-    const measure = () => { max = ms.scrollWidth - ms.clientWidth; };
-    addEventListener('resize', measure);
-    const drift = () => {
-      if (!running) return;
-      if (!paused && max > 0) {
-        acc += 0.5 * dir;
-        if (Math.abs(acc) >= 1) {
-          const step = Math.trunc(acc), left = ms.scrollLeft + step;
-          ms.scrollLeft = left; acc -= step;
-          if (left >= max - 1) dir = -1;
-          else if (left <= 0) dir = 1;
-        }
-      }
-      requestAnimationFrame(drift);
-    };
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !running) { running = true; measure(); requestAnimationFrame(drift); }
-      else if (!e.isIntersecting) running = false;
-    }).observe(ms);
   }
 
   // ===== 臨場感のあるスクロール演出 =====
