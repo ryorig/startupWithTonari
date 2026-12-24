@@ -4,6 +4,19 @@
   const near = el => { const r = el.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight * 2; };
   const sectionOf = el => el.closest('main > section') || el;
 
+  // 最初のフォントと画像が画面に描かれた後に実行する
+  const afterPaint = window.afterPaint = fn => document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(fn, 100))));
+  // 残りの文字のフォント（tools/build-fonts.py）は、主要な表示が終わってから読む
+  const lateFonts = () => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'fonts.css?v=20261225';
+    document.head.append(l);
+  };
+  // ニュースは記事と写真を後から描くので、news.js が合図を出す
+  if (document.querySelector('main.news')) addEventListener('news-shown', lateFonts, { once: true });
+  else addEventListener('load', () => afterPaint(lateFonts));
+
   // スクロールでフェードイン（要素ごとに方向を変え、同じ親の兄弟は 80ms ずつずらす）
   const REVEAL = [
     ['.partners__label, .problem__title, .members__eyebrow, .members__title, .pitch__head', 'blur'],
@@ -11,7 +24,7 @@
     ['.solution__heading, .solution__lead, .pitch__viewer, .company__card', 'zoom'],
     ['.eyebrow-en, .services__heading, .services__banner, .company__row, .info-table__row', 'left'],
     ['.service-row', 'right'],
-    ['.steps__card, .page > .panel, .page > .btn-brand, .footer__top > *, .footer__sns, .footer__bottom', 'up'],
+    ['.steps__card, .page > .panel ~ .panel, .page > .btn-brand, .footer__top > *, .footer__sns, .footer__bottom', 'up'],
   ];
   if ('IntersectionObserver' in window) {
     document.documentElement.classList.add('js-fade');
@@ -220,7 +233,7 @@
       [...list.children].forEach(li => {
         const copy = li.cloneNode(true);
         copy.setAttribute('aria-hidden', 'true');
-        copy.style.setProperty('--c', getComputedStyle(li).getPropertyValue('--c'));
+        ['--c', '--d'].forEach(k => copy.style.setProperty(k, getComputedStyle(li).getPropertyValue(k)));
         copy.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
         list.append(copy);
       });

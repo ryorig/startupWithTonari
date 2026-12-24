@@ -24,7 +24,10 @@
   <meta property="og:site_name" content="隣の高専生">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/lp/fonts/tonari-jp-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="news/articles.json" as="fetch" crossorigin>
+  <link rel="preload" href="news/photos.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="lp.css?v=20261225">
+  <noscript><link rel="stylesheet" href="fonts.css?v=20261225"></noscript>
   <link rel="stylesheet" href="news.css?v=20261225">
   <script src="lp.js?v=20261225" defer></script>
   <script src="news.js?v=20261225" defer></script>
@@ -85,7 +88,7 @@
       <div class="footer__top">
         <div>
           <p class="footer__tagline">想いと技術を持つ若者が、社会で挑戦できる機会をつくる</p>
-          <img class="footer__logo" src="assets/lp/yuuth-logo.svg" alt="Yuuth" width="168" height="52">
+          <img loading="lazy" class="footer__logo" src="assets/lp/yuuth-logo.svg" alt="Yuuth" width="168" height="52">
           <address class="footer__address">〒771-3310<br>徳島県名西郡神山町神領字大埜地299番1<br>神山まるごと高専 ROOMS・Base</address>
         </div>
         <nav class="footer__nav" aria-label="フッターナビゲーション">

@@ -80,6 +80,19 @@ for family, axis, weight, name in (('Inter', '400..800', '400 800', 'inter-latin
     fetch(f'{family}:wght@{axis}', latin, name)
     css.append(face(family.replace('+', ' '), name, weight, latin))
 
+# 全ページで最初に要る分（0番と英字）は lp.css へ、残りは後から読む fonts.css へ。
+# 1番（下層ページの冒頭）は、使うページの <style> にも書いて先に読む
+late = css[1:len(groups)]
+css = css[:1] + css[len(groups):]
+(ROOT / 'fonts.css').write_text('/* tools/build-fonts.py が書き出す。表示を待たせないよう、後から読み込む */\n' + '\n'.join(late) + '\n', encoding='utf-8')
+for name in pages:
+    page = ROOT / name
+    text = page.read_text(encoding='utf-8')
+    if 'tonari-jp-1.woff2" as="font"' not in text:
+        continue
+    text = re.sub(r'  <style data-fonts>.*?</style>\n', '', text)
+    text = text.replace('  <link rel="stylesheet" href="lp.css', f'  <style data-fonts>{late[0]}</style>\n  <link rel="stylesheet" href="lp.css', 1)
+    page.write_text(text, encoding='utf-8')
 path = ROOT / 'lp.css'
 block = '/* fonts:start（tools/build-fonts.py が書き出す） */\n' + '\n'.join(css) + '\n/* fonts:end */'
 path.write_text(re.sub(r'/\* fonts:start.*?fonts:end \*/', lambda _: block, path.read_text(encoding='utf-8'), flags=re.S), encoding='utf-8')

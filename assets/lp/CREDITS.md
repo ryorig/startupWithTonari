@@ -9,3 +9,4 @@
 - `assets/news/` の写真 — 撮影者、ライセンス、出典は `news/photos.json` に記載し、ニュースのページにも表示。縮小と切り抜きをしている。
 - `fonts/tonari-jp-*.woff2` — Noto Sans JP、`fonts/inter-latin.woff2` — Inter、`fonts/kumbh-sans-latin.woff2` — Kumbh Sans の必要な文字だけのサブセット（`tools/build-fonts.py` で作成）。
   Copyright Google LLC / The Inter Project Authors / The Kumbh Sans Project Authors。ライセンス: SIL Open Font License 1.1（https://openfontlicense.org）
+- `iphone-frame.svg` — アプリ画面に重ねる iPhone の枠。実機の寸法を参考に Figma で描いたもの（自作。Apple の画像は使っていない）。
