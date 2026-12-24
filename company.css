@@ -1065,6 +1065,9 @@ html body.biz { background: #fff !important; }
 .cf__agree a { color: #4a5aa8; text-decoration: underline; }
 .cf__error { margin-top: 14px; font-size: 12px; color: #d64545; }
 .cf__actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 48px; }
+.cf__trap { position: absolute; left: -9999px; }
+.cf__error a { color: inherit; }
+.cf__btn:disabled { opacity: .5; cursor: default; }
 .cf__btn { display: inline-flex; align-items: center; gap: 18px; padding: 8px 6px 8px 22px; border: 0; border-radius: 4px; background: #263a85; color: #fff; font: inherit; font-size: 13.5px; cursor: pointer; }
 .cf__btn i { font-style: normal; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #fff; border-radius: 2px; color: #f5a623; }
 .cf__btn--ghost { background: #fff; color: #263a85; box-shadow: 0 0 0 1px #263a85 inset; padding: 8px 22px; }

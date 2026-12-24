@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tonari-pwa-v80';
+const CACHE_NAME = 'tonari-pwa-v81';
 
 const APP_SHELL = [
   './',
