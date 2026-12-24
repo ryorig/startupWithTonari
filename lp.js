@@ -210,6 +210,61 @@
     });
   }
 
+  // メンバー: 横にゆっくり流し続ける。触れている間とフォーカス中は止まり、ドラッグやスワイプでも動かせる
+  const flow = document.querySelector('.mtag-flow');
+  if (flow) {
+    const list = flow.querySelector('.mtag-list');
+    let held = false, running = false, loop = 0, acc = 0, last = 0;
+    if (!reduce) {
+      // 継ぎ目なくつなぐための複製。読み上げと Tab 移動の対象からは外す
+      [...list.children].forEach(li => {
+        const copy = li.cloneNode(true);
+        copy.setAttribute('aria-hidden', 'true');
+        copy.style.setProperty('--c', getComputedStyle(li).getPropertyValue('--c'));
+        copy.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
+        list.append(copy);
+      });
+      const measure = () => { loop = list.scrollWidth / 2; };
+      const hold = () => { held = true; };
+      const release = () => { held = false; };
+      flow.addEventListener('pointerenter', hold);
+      flow.addEventListener('pointerleave', release);
+      flow.addEventListener('focusin', hold);
+      flow.addEventListener('focusout', release);
+      flow.addEventListener('touchstart', hold, { passive: true });
+      flow.addEventListener('touchend', () => setTimeout(release, 2000), { passive: true });
+      const drift = now => {
+        if (!running) return;
+        if (!held && loop) {
+          acc += Math.min(now - last, 50) * 0.035;
+          const step = Math.trunc(acc);
+          if (step) { flow.scrollLeft = (flow.scrollLeft + step) % loop; acc -= step; }
+        }
+        last = now;
+        requestAnimationFrame(drift);
+      };
+      addEventListener('resize', measure);
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !running) { running = true; last = performance.now(); measure(); requestAnimationFrame(drift); }
+        else if (!e.isIntersecting) running = false;
+      }).observe(flow);
+    }
+    let down = false, moved = false, startX = 0, startLeft = 0;
+    flow.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button) return;
+      down = true; moved = false; startX = e.clientX; startLeft = flow.scrollLeft;
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = startX - e.clientX;
+      if (Math.abs(dx) > 5) { moved = true; flow.classList.add('is-dragging'); }
+      if (moved) flow.scrollLeft = loop ? (startLeft + dx + loop) % loop : startLeft + dx;
+    });
+    addEventListener('pointerup', () => { down = false; flow.classList.remove('is-dragging'); });
+    flow.addEventListener('dragstart', e => e.preventDefault());
+    flow.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  }
+
   // ===== 臨場感のあるスクロール演出 =====
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 

@@ -1558,10 +1558,11 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .phone__screen .screen { transition: none; } }
 
 /* 全国から集まる高専生メンバー（トップと法人向けで共通） */
-.mtag-grid { list-style: none; max-width: 1200px; margin: 36px auto 0; padding: 0 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 14px; }
-.mtag { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 104px; padding: 18px 22px 18px 26px; box-sizing: border-box; text-align: left; color: #fff; background: var(--c); clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); transition: transform .3s cubic-bezier(.22,1,.36,1); }
-.mtag::before { content: ""; position: absolute; left: 0; top: 0; width: 22px; height: 22px; background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,.35) 50%); }
-.mtag::after { content: ""; position: absolute; right: 12px; top: 12px; width: 18px; height: 3px; background: rgba(255,255,255,.55); box-shadow: 0 6px 0 rgba(255,255,255,.35); }
+.mtag-flow { margin-top: 36px; overflow-x: auto; scrollbar-width: none; cursor: grab; }
+.mtag-flow::-webkit-scrollbar { display: none; }
+.mtag-flow.is-dragging { cursor: grabbing; user-select: none; }
+.mtag-list { list-style: none; display: flex; width: max-content; margin: 0; padding: 6px 0; }
+.mtag { width: 250px; margin-right: 14px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 104px; padding: 18px 22px 18px 26px; box-sizing: border-box; text-align: left; color: #fff; background: var(--c); clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); transition: transform .3s cubic-bezier(.22,1,.36,1); }
 .mtag:hover { transform: translateY(-4px); }
 .mtag:nth-child(4n+1) { --c: #87c9ea; }
 .mtag:nth-child(4n+2) { --c: #6fa8ec; }
@@ -1572,8 +1573,8 @@ html, body { overflow-x: clip; }
 .mtag__pf { align-self: flex-start; margin-top: 6px; padding: 5px 10px; background: rgba(255,255,255,.95); color: var(--brand); font-size: 11px; font-weight: 800; white-space: nowrap; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 .mtag__pf:hover { background: #fff; }
 @media (max-width: 900px) {
-  .mtag-grid { padding: 0 16px; gap: 10px; margin-top: 24px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .mtag { min-height: 84px; padding: 14px 14px 14px 18px; }
+  .mtag-flow { margin-top: 24px; }
+  .mtag { width: 190px; margin-right: 10px; min-height: 84px; padding: 14px 14px 14px 18px; }
   .mtag__name { font-size: 18px; }
   .mtag__school { font-size: 10.5px; }
 }
@@ -1583,14 +1584,14 @@ html, body { overflow-x: clip; }
 .hero ~ .solution { content-visibility: auto; contain-intrinsic-size: auto 3222px; }
 .hero ~ .services { content-visibility: auto; contain-intrinsic-size: auto 840px; }
 .hero ~ .works { content-visibility: auto; contain-intrinsic-size: auto 2160px; }
-.hero ~ .members { content-visibility: auto; contain-intrinsic-size: auto 634px; }
+.hero ~ .members { content-visibility: auto; contain-intrinsic-size: auto 268px; }
 .hero ~ .pitch { content-visibility: auto; contain-intrinsic-size: auto 839px; }
 .hero ~ .company { content-visibility: auto; contain-intrinsic-size: auto 597px; }
 @media (max-width: 900px) {
   .hero ~ .problem { contain-intrinsic-size: auto 1392px; }
   .hero ~ .solution { contain-intrinsic-size: auto 3575px; }
   .hero ~ .services { contain-intrinsic-size: auto 700px; }
-  .hero ~ .members { contain-intrinsic-size: auto 1546px; }
+  .hero ~ .members { contain-intrinsic-size: auto 213px; }
   .hero ~ .pitch { contain-intrinsic-size: auto 397px; }
   .hero ~ .company { contain-intrinsic-size: auto 655px; }
 }
