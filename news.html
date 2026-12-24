@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="T3RMhgZ1f1boniGoO3Adv97T5tHm8bYkKM6BdS_0NtY" />
+  <title>ニュース｜隣の高専生</title>
+  <meta name="description" content="全国の高専生の受賞、研究、起業、地域活動などのニュースを、出典とともに紹介します。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tonari.ac/news.html">
+  <link rel="icon" type="image/png" sizes="242x242" href="assets/favicon.png?v=icon-1">
+  <link rel="apple-touch-icon" sizes="242x242" href="assets/favicon.png?v=icon-1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#213a89">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tonari.ac/news.html">
+  <meta property="og:title" content="ニュース｜隣の高専生">
+  <meta property="og:description" content="全国の高専生の受賞、研究、起業、地域活動などのニュースを、出典とともに紹介します。">
+  <meta property="og:image" content="https://tonari.ac/assets/logo.png">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="隣の高専生">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Kumbh+Sans:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="lp.css?v=lp-figma-68">
+  <link rel="stylesheet" href="news.css?v=1">
+  <script src="lp.js?v=lp-figma-68" defer></script>
+  <script src="news.js?v=1" defer></script>
+</head>
+
+<body id="top">
+  <header class="gnav">
+    <a class="gnav__logo" href="index.html" aria-label="隣の高専生 トップ">
+      <img src="assets/lp/header-logo.png" alt="隣の高専生" width="170" height="40">
+    </a>
+    <nav class="gnav__links" id="gnav-links" aria-label="グローバルナビ">
+      <a href="index.html">トップ</a>
+      <a href="projects.html">事例紹介</a>
+      <a href="news.html" aria-current="page">ニュース</a>
+      <a href="guide.html">参加・依頼ガイド</a>
+      <a href="faq.html">よくある質問</a>
+      <a href="about.html">会社情報</a>
+      <a class="btn-brand gnav__mobile-cta" href="company.html#inquiry">お問い合わせ ↗</a>
+    </nav>
+    <a class="btn-brand gnav__cta" href="company.html#inquiry">お問い合わせ ↗</a>
+    <button class="gnav__toggle" type="button" aria-label="メニューを開く" aria-controls="gnav-links" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main class="news">
+<div class="in">
+  <div class="nhead"><h1>ニュース</h1><div class="seek" id="seek"><svg viewBox="0 0 18 18" fill="none" stroke="#626a77" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l4 4"/></svg><input id="q" type="search" aria-label="記事を探す" placeholder="記事を探す"></div></div>
+  <div class="pills" id="cats" role="group" aria-label="分野"></div>
+  <div class="npage">
+    <div class="nmain">
+      <noscript><p>記事の一覧を表示するには、JavaScriptを有効にしてください。</p></noscript>
+      <div id="front"><section class="ntop" id="lead"></section><div class="three" id="three"></div><section class="pick" id="pick"></section></div>
+      <section class="list" id="new"><div class="lhead"><h2 id="lh">新着</h2><span class="meta" id="status"></span><div class="view" role="group" aria-label="表示の切り替え"><button data-v="list" aria-pressed="true">リスト</button><button data-v="grid" aria-pressed="false">写真</button></div></div><div id="days" aria-live="polite"></div>
+      <p style="text-align:center;padding-top:28px"><button class="btn" id="more" hidden>前の記事を見る</button></p></section>
+    </div>
+    <aside id="side">
+      <div class="ad"><b>高専生と企業をつなぐ<br>「隣の高専生」</b><span>仕事を頼みたい企業も、力を試したい高専生も参加できます。</span><a href="https://kosen.tonari.ac/">高専生の新規登録<span aria-hidden="true">↗</span></a><a href="company.html">企業の方はこちら<span aria-hidden="true">↗</span></a></div>
+      <h2>学校の新着</h2><div class="sides" id="schools"></div>
+      <div class="map"><h2>全国の高専から探す</h2><svg id="map" viewBox="0 0 880 860" role="group" aria-label="全国58高専の位置。記事のある学校を選ぶと、その学校の記事だけを表示します"></svg><p class="meta">濃い青は、この60日に記事がある学校です。</p>
+      <select class="sel1" id="school" aria-label="学校"></select></div>
+    </aside>
+  </div>
+</div>
+<section class="about" id="about"><div class="in"><h2>編集の方針</h2><dl>
+  <dt>集め方</dt><dd>AIが高専の公式サイトや報道、プレスリリースを調べ、元のページを開いて確かめた内容だけをまとめています。</dd>
+  <dt>元記事</dt><dd>要約は短くしています。詳しい内容は、リンク先の元記事を確認してください。</dd>
+  <dt>写真</dt><dd>元記事の写真ではなく、学校や会場を写した自由に使える写真です。撮影時期は記事と異なります。<details><summary>写真の撮影者とライセンス</summary><ul id="credits"></ul></details></dd>
+  <dt>学生の名前</dt><dd>元記事に名前があっても、学校名と学年までにとどめます。</dd>
+  <dt>訂正、情報提供</dt><dd>間違いや載せてほしい話題は、<a href="company.html#inquiry">問い合わせ窓口</a>へお知らせください。</dd>
+</dl></div></section>
+<dialog id="dlg" aria-labelledby="dt"><div class="dtop"><span id="dn"></span><button class="ic" id="dp" aria-label="前の記事"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L5 9l6 6"/></svg></button><button class="ic" id="dx" aria-label="次の記事"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3l6 6-6 6"/></svg></button><button class="ic" id="dc" aria-label="閉じる"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div><div id="db"></div></dialog>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <div>
+          <p class="footer__tagline">想いと技術を持つ若者が、社会で挑戦できる機会をつくる</p>
+          <img class="footer__logo" src="assets/lp/yuuth-logo.svg" alt="Yuuth" width="168" height="52">
+          <address class="footer__address">〒771-3310<br>徳島県名西郡神山町神領字大埜地299番1<br>神山まるごと高専 ROOMS・Base</address>
+        </div>
+        <nav class="footer__nav" aria-label="フッターナビゲーション">
+          <a href="index.html">トップ</a>
+          <a href="about.html">Yuuthについて</a>
+          <a href="index.html#services">事業内容</a>
+          <a href="projects.html">事例紹介</a>
+          <a href="news.html">ニュース</a>
+          <a href="faq.html">よくある質問</a>
+          <a href="about.html">会社案内</a>
+          <a href="company.html#inquiry">お問い合わせ</a>
+          <a href="privacy.html">プライバシーポリシー</a>
+        </nav>
+      </div>
+      <div class="footer__sns">
+        <span aria-disabled="true" title="X（準備中）">𝕏</span>
+        <span aria-disabled="true" title="note（準備中）">n</span>
+      </div>
+      <div class="footer__bottom">
+        <small>© 2026 Yuuth Inc.</small>
+        <a href="#top">Back to Top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

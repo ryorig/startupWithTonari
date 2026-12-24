@@ -6,3 +6,4 @@
 - `fonts/noto-sans-jp-800-arrow-labels.woff` — Noto Sans JP（ExtraBold）の必要な文字だけのサブセット。3D 矢印の文字に使用。
   Copyright Google LLC / ライセンス: SIL Open Font License 1.1（https://openfontlicense.org）
 - `arrow-3d-text.gif` — three.js で描画した 3D 矢印と 3D 文字の確認用 GIF（自作）。
+- `assets/news/` の写真 — 撮影者、ライセンス、出典は `news/photos.json` に記載し、ニュースのページにも表示。縮小と切り抜きをしている。
