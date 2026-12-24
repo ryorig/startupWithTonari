@@ -78,7 +78,7 @@ function list(){
  $('days').innerHTML=r.slice(0,shown).map(a=>view=='grid'?`<article class="card">${shot(a,'')}<h3>${T(a)}</h3>${mt(a)}${mark(a)}</article>`:`<article class="item"><div><h3>${T(a)}</h3><p class="s">${esc(a.summary)}</p>${mt(a)}${mark(a)}</div>${shot(a,'')}</article>`).join('')||`<p class="none">${cat=='保存'?'まだ保存した記事はありません。記事の「保存」を押すと、このブラウザに残ります。':'この条件の記事はまだありません。分野を「総合」に戻してみてください。'}</p>`;
  $('more').hidden=r.length<=shown;
  $('cats').innerHTML=['',...CATS,'保存'].map(c=>`<button aria-pressed="${c==cat}" data-c="${c}">${c=='保存'?'保存した記事':c||'総合'}</button>`).join('')}
-function stat(){if(!meta?.updated)return;const[d,t]=meta.updated.split('T'),x=D(d);$('status').textContent=`最終確認 ${x.y}年${x.m}月${x.d}日 ${t.slice(0,5)}`}
+function stat(){if(!meta?.updated)return;const[d,t]=meta.updated.split('T'),x=D(d);$('status').textContent=`最終更新 ${x.y}年${x.m}月${x.d}日 ${t.slice(0,5)}`}
 const all=()=>{opts();lead();side();map();list();stat()};
 
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;shown=12;if(!cat){$('school').value='';$('q').value='';map()}list();$('cats').querySelector('[aria-pressed=true]').focus()}});

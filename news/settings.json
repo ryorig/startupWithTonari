@@ -1,0 +1,6 @@
+{
+  "autoPublish": true,
+  "maxPerRun": 5,
+  "lookbackDays": 7,
+  "keepArticles": 300
+}

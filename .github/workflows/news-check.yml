@@ -1,0 +1,25 @@
+name: ニュースの確認
+
+on:
+  pull_request:
+    paths: ['news/**', 'news.*', 'tools/news/**', '.github/workflows/news-*.yml']
+  push:
+    branches: [main]
+    paths: ['news/**', 'tools/news/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/news/news.test.mjs
+      - run: node tools/news/check.mjs
+      - name: 集め先につながるか確かめる（書き込みなし）
+        run: node tools/news/collect.mjs --dry-run

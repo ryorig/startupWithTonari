@@ -1,0 +1,60 @@
+name: ニュースを集める
+
+on:
+  schedule:
+    - cron: '49 21 * * *' # 毎日 6:49（日本時間）。GitHub の混み具合で遅れることがある
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 候補を見るだけ（AI を使わず、書き込まない）
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: news-collect
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.OPENAI_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 候補を見る
+        if: inputs.dry_run || env.HAS_KEY != 'true'
+        run: |
+          node tools/news/collect.mjs --dry-run
+          if [ "$HAS_KEY" != "true" ]; then echo "::warning::API キーが未登録のため、記事は追加していません（news/README.md）"; fi
+      - name: 集めて記事にする
+        if: ${{ !inputs.dry_run && env.HAS_KEY == 'true' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          NEWS_AI_MODEL: ${{ vars.NEWS_AI_MODEL }}
+        run: node tools/news/collect.mjs
+      - name: 変更があれば保存して公開する
+        if: ${{ !inputs.dry_run && env.HAS_KEY == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- news && { echo "変更なし"; exit 0; }
+          node tools/news/check.mjs
+          changed=$(git diff --name-only -- news/articles.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news/articles.json news/drafts.json news/seen.json
+          git commit -m "ニュースを自動更新"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # 自動の push では公開の処理が始まらないので、ここで呼び出す
+          if [ -n "$changed" ]; then gh workflow run deploy-pages.yml --ref main; fi
