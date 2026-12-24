@@ -1,10 +1,13 @@
-const CACHE_NAME = 'tonari-pwa-v79';
+const CACHE_NAME = 'tonari-pwa-v80';
 
 const APP_SHELL = [
   './',
   './index.html',
   './company.html',
   './projects.html',
+  './news.html',
+  './news.css?v=1',
+  './news.js?v=1',
   './guide.html',
   './faq.html',
   './about.html',
@@ -78,6 +81,22 @@ self.addEventListener('fetch', event => {
           return response;
         })
         .catch(() => caches.match(request).then(cached => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // ニュースの記事データは、常に新しいものを優先する
+  if (url.pathname.startsWith('/news/')) {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }
