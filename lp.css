@@ -1542,15 +1542,6 @@ html, body { overflow-x: clip; }
 .services__list > .services__banner:hover, .services__list > .services__banner:focus-visible { box-shadow: 0 16px 36px rgba(4, 14, 54, 0.45), 0 0 0 1.5px #fff; }
 
 
-/* トップのヒーロー: 青い背景は左右の端まで広げ、高さは元のまま（下のロゴが最初の画面に入る） */
-.hero { padding: 0; }
-.hero .hero__panel { max-width: none; height: 744px; border-radius: 0; }
-@media (min-width: 901px) { .hero .hero__body, .hero .hero__photos { top: calc(50% + 48px); } }
-@media (max-width: 900px) {
-  .hero { padding: 48px 0 0; }
-  .hero .hero__panel { height: auto; }
-}
-
 /* メリットの番号に合わせて、アプリの画面を切り替える */
 .phone__screen .screen { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
 .steps:not([data-index]) .screen--0, .steps[data-index="0"] .screen--0,
