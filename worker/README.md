@@ -28,27 +28,18 @@ URL を知っている人は誰でもこの Gmail あてに送れるので、外
 
 ---
 
-# Cloudflare での公開とお問い合わせフォーム
+# Cloudflare での公開
 
-- サイト本体: リポジトリの中身をそのまま配信する（公開しないものは `.assetsignore`）
-- お問い合わせ: `company.html` のフォーム → `/api/contact`（`worker/index.js`）→ メール。内容は保存しない
-- 設定: `wrangler.jsonc`
+`wrangler.jsonc` の設定で、リポジトリの中身をそのまま配信する（公開しないものは `.assetsignore`）。
+tonari.ac があるアカウント（Minecraftokayama）で、Workers の Admin 権限を持つ人が行う。
 
-## 初回の設定（tonari.ac を管理している Cloudflare アカウントで）
+    npx wrangler@4.177.0 login
+    npx wrangler@4.177.0 deploy
+    npx wrangler@4.177.0 secret put CONTACT_WEBHOOK_URL   # 上の A で作った /exec の URL を貼る
 
-1. Workers & Pages → Create → Import a repository で `ryorig/startupWithTonari` を選ぶ。名前は `tonari-site`、ブランチは `main`、Deploy command は `npx wrangler deploy`。以後は `main` に入るたびに自動で公開される
-2. Email の設定で、`tonari.ac` を送信用に登録し、通知先のアドレスを「確認済みの宛先」にする（届いた確認メールを開く）。Google の MX レコードは、会社のメールが届かなくなるので変えない
-3. 発行された `workers.dev` の住所でフォームを送り、メールが届くか確かめる
-4. 今の `tonari.ac` の A レコード（216.198.79.65、64.29.17.65）を控えてから消し、`tonari-site` の Settings → Domains & Routes に `tonari.ac` を足す
+1. 出てきた `workers.dev` の住所で、表示とフォームを確かめる
+2. DNS の今の A レコード（216.198.79.65、64.29.17.65）を控えてから消し、`tonari-site` の Settings → Domains & Routes に `tonari.ac` を足す
+3. Workers Builds でリポジトリの `main` をつなぐと、以後は自動で公開される
 
 元に戻すときは、`tonari.ac` を `tonari-site` から外し、控えた A レコードを入れ直す。
-`news.tonari.ac` と `kosen.tonari.ac` の設定には触らない。
-
-## 通知先を変える
-
-`wrangler.jsonc` の `destination_address` と `MAIL_TO` を同じアドレスにする。新しいアドレスも 2 の確認が必要。
-
-## 手元で試す
-
-    npx wrangler dev
-    node --test worker/contact.test.mjs
+MX（Google のメール）、`news.tonari.ac`、`kosen.tonari.ac` の設定には触らない。

@@ -1,10 +1,10 @@
 // サイト本体は Cloudflare がそのまま配信する。ここに来るのは「/」、フォームの送信、ないページだけ
-import { contact } from './contact.mjs';
+import { contact, makeGoogle } from './contact.mjs';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/contact') return contact(request, env);
+    if (url.pathname === '/api/contact') return contact(request, { ...env, EMAIL: { send: m => { if (!env.CONTACT_WEBHOOK_URL) throw new Error('CONTACT_WEBHOOK_URL が未登録'); return makeGoogle(env.CONTACT_WEBHOOK_URL.trim()).send(m); } } });
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
     if (url.pathname === '/') return env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
     // 「/news」のように .html を省いた住所でも開けるようにする

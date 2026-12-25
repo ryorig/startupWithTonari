@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contact } from './contact.mjs';
-import { makeEmail, makeGoogle } from '../api/contact.mjs';
+import { contact, makeGoogle } from './contact.mjs';
+import { makeEmail } from '../api/contact.mjs';
 const OK = { name: '山田', org: '株式会社例', role: '', email: 'a@example.com', tel: '', body: '相談です\n2行目', agree: true, website: '' };
 const run = async (over = {}, { env = {}, origin = 'https://tonari.ac', method = 'POST' } = {}) => {
   const sent = [];

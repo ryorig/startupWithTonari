@@ -37,3 +37,14 @@ export async function contact(request, env) {
   }
   return json(200, { ok: true });
 }
+
+/** worker/google-apps-script.gs を公開した URL に渡す。届け先はスクリプト側で決まる */
+export function makeGoogle(url, fetchImpl = fetch) {
+  return {
+    async send(m) {
+      const r = await fetchImpl(url, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20000), body: JSON.stringify({ replyTo: m.replyTo, subject: m.subject, text: m.text }) });
+      const d = await r.json().catch(() => null); // 失敗したときは HTML が返る
+      if (!r.ok || d?.ok !== true) throw new Error(`Google Apps Script ${r.status}`);
+    },
+  };
+}
