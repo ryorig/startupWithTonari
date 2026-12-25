@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contact } from './contact.mjs';
-import { makeEmail } from '../api/contact.mjs';
+import { makeEmail, makeGoogle } from '../api/contact.mjs';
 const OK = { name: '山田', org: '株式会社例', role: '', email: 'a@example.com', tel: '', body: '相談です\n2行目', agree: true, website: '' };
 const run = async (over = {}, { env = {}, origin = 'https://tonari.ac', method = 'POST' } = {}) => {
   const sent = [];
@@ -29,4 +29,10 @@ test('Resend に正しい形で渡す', async () => {
 test('キーがない、または Resend が断ったら失敗にする', async () => {
   const m = { from: { email: 'x@y.z', name: 'n' }, to: 't', subject: 's', text: 't' };
   await assert.rejects(makeEmail('').send(m)); await assert.rejects(makeEmail('K', async () => new Response('no', { status: 403 })).send(m));
+});
+test('Google Apps Script は ok が返ったときだけ成功にする', async () => {
+  const m = { replyTo: 'a@example.com', subject: 's', text: 't' };
+  await makeGoogle('https://script.google.com/x', async () => Response.json({ ok: true })).send(m);
+  await assert.rejects(makeGoogle('https://script.google.com/x', async () => Response.json({ ok: false })).send(m));
+  await assert.rejects(makeGoogle('https://script.google.com/x', async () => new Response('<html>ログイン</html>')).send(m));
 });
