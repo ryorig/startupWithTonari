@@ -31,7 +31,9 @@
   <link rel="stylesheet" href="lp.css?v=20261225">
   <noscript><link rel="stylesheet" href="fonts.css?v=20261225"></noscript>
   <link rel="stylesheet" href="company.css?v=20261225">
+  <link rel="stylesheet" href="deck.css?v=1">
   <script src="lp.js?v=20261225" defer></script>
+  <script src="deck.js?v=1" defer></script>
   <script src="company.js?v=20261225" defer></script>
 </head>
 
@@ -214,10 +216,61 @@
         <h2 class="pitch__title">発表資料</h2>
         <p class="pitch__lead">隣の高専生の最新の事業紹介資料をご覧いただけます。</p>
       </div>
-      <div class="pitch__viewer">
-        <iframe src="assets/pitch-deck.pdf?v=pitch-deck-20260829" title="隣の高専生 ピッチ資料" loading="lazy"></iframe>
-        <p class="pitch__fallback">PDFが表示されない場合は<a href="assets/pitch-deck.pdf?v=pitch-deck-20260829" target="_blank" rel="noopener noreferrer">こちらからダウンロード</a>してください。</p>
+      <!-- deck:start（tools/deck/build.py が作る） -->
+      <div class="pitch__viewer deck" data-deck role="region" aria-roledescription="スライド" aria-label="隣の高専生 発表資料">
+        <div class="deck__stage">
+          <ul class="deck__track" tabindex="0" aria-label="スライド（左右の矢印キーでも動かせます）">
+            <li class="deck__slide" id="deck-1"><img src="assets/deck/01.webp?v=2ba91613" alt="1枚目：表紙" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-2"><img src="assets/deck/02.webp?v=2ba91613" alt="2枚目：隣の高専生" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-3"><img src="assets/deck/03.webp?v=2ba91613" alt="3枚目：高等専門学校とは" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-4"><img src="assets/deck/04.webp?v=2ba91613" alt="4枚目：高専生のコンテスト" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-5"><img src="assets/deck/05.webp?v=2ba91613" alt="5枚目：高専生の課題" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-6"><img src="assets/deck/06.webp?v=2ba91613" alt="6枚目：評価されて終わり" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-7"><img src="assets/deck/07.webp?v=2ba91613" alt="7枚目：隣の高専生が解決する" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-8"><img src="assets/deck/08.webp?v=2ba91613" alt="8枚目：地域・スタートアップと高専生をつなぐ" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-9"><img src="assets/deck/09.webp?v=2ba91613" alt="9枚目：アプリの画面" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-10"><img src="assets/deck/10.webp?v=2ba91613" alt="10枚目：AI BPOプラットフォーム" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-11"><img src="assets/deck/11.webp?v=2ba91613" alt="11枚目：3つのフェーズ" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-12"><img src="assets/deck/12.webp?v=2ba91613" alt="12枚目：サービスの全体像" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-13"><img src="assets/deck/13.webp?v=2ba91613" alt="13枚目：タカノメ診断" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-14"><img src="assets/deck/14.webp?v=2ba91613" alt="14枚目：競合優位性" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-15"><img src="assets/deck/15.webp?v=2ba91613" alt="15枚目：採用" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-16"><img src="assets/deck/16.webp?v=2ba91613" alt="16枚目：案件受託フロー" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-17"><img src="assets/deck/17.webp?v=2ba91613" alt="17枚目：開発資産のモジュール化" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-18"><img src="assets/deck/18.webp?v=2ba91613" alt="18枚目：実績と参加高専" width="1600" height="900" loading="lazy" decoding="async"></li>
+            <li class="deck__slide" id="deck-19"><img src="assets/deck/19.webp?v=2ba91613" alt="19枚目：おわりに" width="1600" height="900" loading="lazy" decoding="async"></li>
+          </ul>
+          <button type="button" class="deck__nav deck__nav--prev" data-deck-prev aria-label="前のスライド" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="deck__nav deck__nav--next" data-deck-next aria-label="次のスライド" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="deck__bar">
+          <p class="deck__now" aria-live="polite"><b data-deck-num>1</b> / 19<span data-deck-title>表紙</span></p>
+          <button type="button" class="deck__act" data-deck-full hidden>全画面で見る</button>
+          <a class="deck__act" href="assets/pitch-deck.pdf?v=2ba91613" target="_blank" rel="noopener noreferrer">PDFを開く</a>
+        </div>
+        <ul class="deck__thumbs" aria-label="スライド一覧">
+          <li><button type="button" data-deck-to="0" aria-label="1枚目：表紙"><img src="assets/deck/t01.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="1" aria-label="2枚目：隣の高専生"><img src="assets/deck/t02.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="2" aria-label="3枚目：高等専門学校とは"><img src="assets/deck/t03.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="3" aria-label="4枚目：高専生のコンテスト"><img src="assets/deck/t04.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="4" aria-label="5枚目：高専生の課題"><img src="assets/deck/t05.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="5" aria-label="6枚目：評価されて終わり"><img src="assets/deck/t06.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="6" aria-label="7枚目：隣の高専生が解決する"><img src="assets/deck/t07.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="7" aria-label="8枚目：地域・スタートアップと高専生をつなぐ"><img src="assets/deck/t08.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="8" aria-label="9枚目：アプリの画面"><img src="assets/deck/t09.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="9" aria-label="10枚目：AI BPOプラットフォーム"><img src="assets/deck/t10.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="10" aria-label="11枚目：3つのフェーズ"><img src="assets/deck/t11.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="11" aria-label="12枚目：サービスの全体像"><img src="assets/deck/t12.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="12" aria-label="13枚目：タカノメ診断"><img src="assets/deck/t13.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="13" aria-label="14枚目：競合優位性"><img src="assets/deck/t14.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="14" aria-label="15枚目：採用"><img src="assets/deck/t15.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="15" aria-label="16枚目：案件受託フロー"><img src="assets/deck/t16.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="16" aria-label="17枚目：開発資産のモジュール化"><img src="assets/deck/t17.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="17" aria-label="18枚目：実績と参加高専"><img src="assets/deck/t18.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+          <li><button type="button" data-deck-to="18" aria-label="19枚目：おわりに"><img src="assets/deck/t19.webp?v=2ba91613" alt="" width="224" height="126" loading="lazy" decoding="async"></button></li>
+        </ul>
       </div>
+      <!-- deck:end -->
       <div class="skyline" aria-hidden="true"></div>
     </section>
 

@@ -1,0 +1,39 @@
+/* 発表資料のスライド表示 */
+.deck { color: var(--brand); }
+.deck__stage { position: relative; background: #0f1a45; overflow: hidden; border-radius: 12px; box-shadow: 0 12px 32px rgba(15, 26, 69, .16); }
+.deck__track { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.deck__track::-webkit-scrollbar { display: none; }
+.deck__slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.deck__slide img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+.deck__nav { position: absolute; top: 50%; width: 48px; height: 48px; margin-top: -24px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); color: #213a89; box-shadow: 0 2px 10px rgba(15, 26, 69, .25); cursor: pointer; transition: opacity .2s; }
+.deck__nav--prev { left: 16px; }
+.deck__nav--next { right: 16px; }
+.deck__nav svg { display: block; width: 24px; height: 24px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.deck__nav:disabled { opacity: 0; pointer-events: none; }
+.deck__bar { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.deck__now { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.deck__now span { margin-left: 14px; font-weight: 700; }
+.deck__act { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid currentColor; border-radius: 22px; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.deck__act[hidden], .deck__nav[hidden] { display: none; }
+.deck__thumbs { position: relative; display: flex; gap: 10px; margin: 14px 0 0; padding: 4px; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.deck__thumbs li { flex: none; }
+.deck__thumbs button { display: block; padding: 0; border: 0; border-radius: 6px; background: none; opacity: .55; cursor: pointer; transition: opacity .2s; }
+.deck__thumbs img { display: block; width: 112px; height: 63px; border-radius: 6px; }
+.deck__thumbs button:hover { opacity: 1; }
+.deck__thumbs button[aria-current] { opacity: 1; box-shadow: 0 0 0 3px currentColor; color: inherit; }
+.deck :focus-visible { outline: 3px solid #f0a13a; outline-offset: 2px; }
+.deck__track:focus-visible { outline-offset: -3px; }
+.biz .deck { color: #fff; }
+/* 全画面 */
+.deck__stage:fullscreen { display: flex; align-items: center; border-radius: 0; background: #000; }
+.deck__stage:fullscreen .deck__track { width: 100%; }
+.deck__stage:fullscreen .deck__slide img { width: 100vw; height: 100vh; }
+@media (max-width: 640px) {
+  .deck__stage { border-radius: 8px; }
+  .deck__nav { display: none; } /* スライドの文字に重なるので、スワイプとサムネイルで動かす */
+  .deck__bar { flex-wrap: wrap; margin-top: 12px; }
+  .deck__now { flex-basis: 100%; }
+  .deck__act { flex: 1; justify-content: center; }
+  .deck__thumbs img { width: 88px; height: 49.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .deck * { transition: none !important; } }
