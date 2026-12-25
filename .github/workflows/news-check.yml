@@ -2,7 +2,7 @@ name: ニュースとフォームの確認
 
 on:
   pull_request:
-    paths: ['news/**', 'news.*', 'tools/news/**', '.github/workflows/news-*.yml', 'worker/**', 'company.*']
+    paths: ['news/**', 'news.*', 'tools/news/**', '.github/workflows/news-*.yml', 'worker/**', 'api/**', 'company.*']
   push:
     branches: [main]
     paths: ['news/**', 'tools/news/**']

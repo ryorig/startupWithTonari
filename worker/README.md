@@ -1,3 +1,24 @@
+# お問い合わせフォーム
+
+`company.html` のフォーム → `/api/contact` → メール。内容は保存しない。
+今の本番は Vercel で、`api/contact.mjs` が受け取り、Resend でメールを送る。
+
+## Vercel で動かすために必要なこと
+
+1. https://resend.com に nakamotoryoke@gmail.com で登録し、API キーを作る（権限は Sending access で足りる）
+2. Vercel の startup-with-tonari → Settings → Environment Variables に `RESEND_API_KEY` を登録する（Production）
+3. もう一度デプロイする
+
+| 環境変数 | 意味 | 書かないとき |
+|---|---|---|
+| `RESEND_API_KEY` | Resend のキー | 送信できず、画面でメールの方法を案内する |
+| `MAIL_TO` | 届け先 | nakamotoryoke@gmail.com |
+| `MAIL_FROM` | 差出人 | onboarding@resend.dev（Resend に登録した本人あてにだけ送れる） |
+
+別の届け先に送るときは、Resend で tonari.ac を確認済みにして `MAIL_FROM` を `no-reply@tonari.ac` などに変える。
+
+---
+
 # Cloudflare での公開とお問い合わせフォーム
 
 - サイト本体: リポジトリの中身をそのまま配信する（公開しないものは `.assetsignore`）
