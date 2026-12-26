@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tonari-pwa-v83';
+const CACHE_NAME = 'tonari-pwa-v84';
 
 const APP_SHELL = [
   './',
@@ -11,12 +11,12 @@ const APP_SHELL = [
   './guide.html',
   './faq.html',
   './about.html',
-  './lp.css?v=20261225',
+  './lp.css?v=20261226',
   './fonts.css?v=20261225',
   './lp.js?v=20261225',
   './deck.css?v=1',
   './deck.js?v=1',
-  './arrow3d.js?v=20261225',
+  './arrow3d.js?v=20261226',
   './assets/lp/fonts/noto-sans-jp-800-arrow-labels.woff',
   './portfolio-kidssafe.html',
   './portfolio-paravellum.html',
