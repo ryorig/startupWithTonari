@@ -366,9 +366,26 @@
     const LABEL = { name: 'お名前', org: '会社名・団体名・学校名', role: '所属・役職', email: 'メールアドレス', tel: '電話番号', body: 'お問い合わせ内容' };
     const steps = $$('.cf__step', cf), err = $('.cf__error', cf), conf = $('.cf__confirm', cf);
     const modal = cf.closest('.cf-modal');
+    document.body.append(modal); // ページの中に置くと、後ろのフッターが上に重なる
     const show = s => { steps.forEach(x => x.hidden = x.dataset.step !== s); modal.scrollTop = 0; };
-    const open = () => { modal.hidden = false; document.body.classList.add('cf-open'); show('input'); };
-    const close = () => { modal.hidden = true; document.body.classList.remove('cf-open'); };
+    // 開いている間は、背後のページを操作・読み上げの対象から外す
+    const behind = () => { const out = []; for (let el = modal; el !== document.body; el = el.parentElement) out.push(...[...el.parentElement.children].filter(x => x !== el && x.tagName !== 'SCRIPT')); return out; };
+    let opener = null, inerted = [];
+    const open = e => {
+      opener = e.currentTarget;
+      modal.hidden = false;
+      document.body.classList.add('cf-open');
+      inerted = behind().filter(x => !x.inert);
+      inerted.forEach(x => x.inert = true);
+      show('input');
+      $('.cf__title', modal).focus();
+    };
+    const close = () => {
+      modal.hidden = true;
+      document.body.classList.remove('cf-open');
+      inerted.forEach(x => x.inert = false);
+      opener?.focus();
+    };
     $$('[data-cf-open]').forEach(b => b.addEventListener('click', open));
     $$('[data-cf-close]', modal).forEach(b => b.addEventListener('click', close));
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
@@ -377,8 +394,17 @@
     $$('[data-go]', cf).forEach(b => b.addEventListener('click', () => {
       if (b.dataset.go === 'confirm') {
         const v = vals();
-        const ok = v.name && v.body && /.+@.+\..+/.test(v.email) && cf.elements.agree.checked;
-        err.hidden = !!ok; if (!ok) return;
+        const bad = [
+          ['name', !v.name, 'お名前を入力してください。'],
+          ['email', !/.+@.+\..+/.test(v.email), v.email ? 'メールアドレスの形をご確認ください（例：sample@example.com）。' : 'メールアドレスを入力してください。'],
+          ['body', !v.body, 'お問い合わせ内容を入力してください。'],
+          ['agree', !cf.elements.agree.checked, 'プライバシーポリシーへの同意が必要です。'],
+        ];
+        bad.forEach(([k, ng]) => { const el = cf.elements[k]; el.toggleAttribute('aria-invalid', ng); if (ng) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'cf-error'); } else el.removeAttribute('aria-describedby'); });
+        const errors = bad.filter(([, ng]) => ng);
+        err.textContent = errors.map(([, , m]) => m).join(' ');
+        err.hidden = !errors.length;
+        if (errors.length) { cf.elements[errors[0][0]].focus(); return; }
         conf.innerHTML = '';
         Object.keys(LABEL).forEach(k => { const d = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = LABEL[k]; dd.textContent = v[k] || '—'; d.append(dt, dd); conf.append(d); });
       }

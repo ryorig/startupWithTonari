@@ -66,12 +66,16 @@
   toggle?.addEventListener('click', () => {
     const open = nav.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
   });
-  nav?.querySelectorAll('.gnav__links a').forEach(link => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('is-open');
-      toggle?.setAttribute('aria-expanded', 'false');
-    });
+  const closeNav = () => {
+    nav.classList.remove('is-open');
+    toggle?.setAttribute('aria-expanded', 'false');
+    toggle?.setAttribute('aria-label', 'メニューを開く');
+  };
+  nav?.querySelectorAll('.gnav__links a').forEach(link => link.addEventListener('click', closeNav));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav?.classList.contains('is-open')) { closeNav(); toggle?.focus(); }
   });
 
   // 背景 / 青い四角形・下端固定・高さランダム（Figma 188:482 の配置を 1414px 基準の % で再現）

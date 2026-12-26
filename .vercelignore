@@ -1,0 +1,16 @@
+# 本番（Vercel）で公開しないもの。api/contact.mjs が使う worker/contact.mjs は残す
+.claude
+.github
+.DS_Store
+tools
+worker/README.md
+worker/google-apps-script.gs
+worker/index.js
+worker/contact.test.mjs
+news/README.md
+news/drafts.json
+news/seen.json
+news/settings.json
+news/sources.json
+wrangler.jsonc
+CNAME
