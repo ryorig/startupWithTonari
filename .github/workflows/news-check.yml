@@ -24,4 +24,3 @@ jobs:
       - run: node --test worker/contact.test.mjs
       - name: 集め先につながるか確かめる（書き込みなし）
         run: node tools/news/collect.mjs --dry-run
-      - run: node tools/news/probe.mjs

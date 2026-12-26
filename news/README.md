@@ -4,12 +4,14 @@
 
 ## 毎日の自動更新
 
-`.github/workflows/news-collect.yml` が毎日 6:49（日本時間）に動きます。
+Claude の定期タスク「tonari.ac ニュースの自動更新」が毎日 6:40（日本時間）に動きます。
+`news/sources.json` の RSS と、RSS のない高専の一覧ページから新しい記事を探し、元のページと照らし合わせて、1日20件まで `articles.json` に足します（PR を作って main に merge）。
+一覧ページの URL と書き方の決まりは、定期タスクの指示に書いてあります。
 
-1. `news/sources.json` の RSS から、過去7日の新しい記事を探す
-2. 元のページを開き、AI が見出しと要約を書く
-3. 数字と学校名が元のページにあるか、個人の名前や丸写しがないかを機械で確かめる
-4. 合格した記事だけを `articles.json` に足して公開する（1日5件まで。なければ増やさない）
+## GitHub だけで動かす場合（予備）
+
+`.github/workflows/news-collect.yml` も毎日動きます。API キーを登録するまでは候補を調べるだけで、記事は増えません。
+キーを登録すると両方が記事を足すので、そのときは Claude の定期タスクを止めてください。
 
 ### 始めるために必要なこと
 
@@ -31,7 +33,7 @@ GitHub のこのリポジトリで Settings → Secrets and variables → Action
 |---|---|
 | `autoPublish` | `true` なら自動で公開。`false` なら `news/drafts.json` に入るだけ |
 | `maxPerRun` | 1回に足す記事の上限 |
-| `lookbackDays` | 何日前の記事まで探すか |
+| `lookbackDays` | 何日前の記事まで探すか（いまは14日） |
 | `keepArticles` | 残す記事の上限。超えたら古いものから消える |
 
 集め先を増やすときは、`news/sources.json` に RSS の URL を足します。機械での取得を認めているサイトだけにしてください。
@@ -46,7 +48,7 @@ GitHub のこのリポジトリで Settings → Secrets and variables → Action
 - `schools`: 「高専」を付けずに書く。該当がなければ `[]`
 - 写真を足すときは、`assets/news/` に `名前.webp`（幅800px）と `名前-s.webp`（幅480px、一覧用）の2枚を置く
 - `photo`: `news/photos.json` の名前。書かなければ、その学校の写真かイラストになる
-- 消した記事は、元の記事の日付から7日を過ぎれば自動で戻ることはない。すぐ止めたいときは `news/seen.json` に URL の鍵を足す
+- 消した記事は、元の記事の日付から14日を過ぎれば自動で戻ることはない。すぐ止めたいときは `news/seen.json` に URL の鍵を足す
 
 書き方の確認: `node tools/news/check.mjs`
 
