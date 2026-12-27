@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contact } from './contact.mjs';
-import { makeEmail, makeGoogle } from '../api/contact.mjs';
+import worker from './index.js';
+import { makeEmail, makeGoogle } from './mail.mjs';
 const OK = { name: '山田', org: '株式会社例', role: '', email: 'a@example.com', tel: '', body: '相談です\n2行目', agree: true, website: '' };
 const run = async (over = {}, { env = {}, origin = 'https://tonari.ac', method = 'POST' } = {}) => {
   const sent = [];
@@ -35,4 +36,11 @@ test('Google Apps Script は ok が返ったときだけ成功にする', async 
   await makeGoogle('https://script.google.com/x', async () => Response.json({ ok: true })).send(m);
   await assert.rejects(makeGoogle('https://script.google.com/x', async () => Response.json({ ok: false })).send(m));
   await assert.rejects(makeGoogle('https://script.google.com/x', async () => new Response('<html>ログイン</html>')).send(m));
+});
+test('Cloudflare では登録した Google の URL に送り、未登録なら失敗にする', async t => {
+  const req = () => new Request('https://tonari.ac/api/contact', { method: 'POST', headers: { origin: 'https://tonari.ac', 'content-type': 'application/json' }, body: JSON.stringify(OK) });
+  const calls = []; t.mock.method(globalThis, 'fetch', async (u, o) => { calls.push({ u, b: JSON.parse(o.body) }); return Response.json({ ok: true }); });
+  assert.equal((await worker.fetch(req(), { CONTACT_WEBHOOK_URL: ' https://script.google.com/x ' })).status, 200);
+  assert.equal(calls[0].u, 'https://script.google.com/x'); assert.equal(calls[0].b.replyTo, 'a@example.com');
+  assert.equal((await worker.fetch(req(), {})).status, 502); assert.equal(calls.length, 1);
 });
