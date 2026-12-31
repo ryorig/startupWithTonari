@@ -17,7 +17,8 @@ const SYSTEM = `あなたは「隣の高専生」のニュース編集者です�
 返事は次の形の JSON だけにする。
 {"publish": true か false, "reason": "判断の理由を1文で", "title": "", "summary": "", "schools": [], "category": ""}
 schools は次から選ぶ: ${Object.keys(SCHOOLS).join('、')}
-category は次から1つ選ぶ: ${CATEGORIES.join('、')}`;
+category は次から1つ選ぶ: ${CATEGORIES.join('、')}
+「隣の高専生」は、このサービス（隣の高専生、株式会社Yuuth）自体の話題だけに使う。部活動の大会や表彰は「コンテスト」、留学・国際交流・校内行事は「地域・教育」、資格・検定・進路は「進路・制度」、独立や開業は「起業」にする`;
 
 const parse = t => JSON.parse(String(t).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
 
